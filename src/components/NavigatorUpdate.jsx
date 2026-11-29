@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Capacitor} from '@capacitor/core';
+import {Capacitor,CapacitorHttp} from '@capacitor/core';
 import {CapacitorUpdater} from '@capgo/capacitor-updater';
 const root='https://github.com/ruijpedro/RJP-Navigator/releases/download/navigator-ota-experimental/';
 const native=Capacitor.isNativePlatform();
@@ -11,9 +11,9 @@ export default function NavigatorUpdate(){
   try{
    const current=await CapacitorUpdater.current();
    const version=/^\d+\.\d+\.\d+$/.test(current.bundle.version)?current.bundle.version:'4.3.0';
-   const response=await fetch(root+'manifest.json',{cache:'no-store'});
-   if(!response.ok)throw Error('Manifesto HTTP '+response.status);
-   const m=await response.json();
+   const response=await CapacitorHttp.get({url:root+'manifest.json',headers:{'Cache-Control':'no-cache'},connectTimeout:15000,readTimeout:20000});
+   if(response.status!==200)throw Error('Manifesto HTTP '+response.status);
+   const m=typeof response.data==='string'?JSON.parse(response.data):response.data;
    if(m.schema!==1||m.channel!=='experimental'||m.nativeBase!=='4.3.0'||!/^\d+\.\d+\.\d+$/.test(m.version)||!/^https:\/\/github\.com\/ruijpedro\/RJP-Navigator\/releases\/download\/navigator-ota-experimental\/navigator-[\d.]+\.zip$/.test(m.url)||!/^[a-f0-9]{64}$/.test(m.checksum))throw Error('Manifesto incompatível');
    if(!newer(m.version,version)){setStatus('Aplicação atualizada ('+version+').');return;}
    setPending(m);setStatus('Atualização '+m.version+' disponível.');
