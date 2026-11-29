@@ -49,6 +49,11 @@ jobs:
         run: node android-auto/scripts/patch-web.mjs
       - name: Compilar interface Web da app
         run: npm run build
+      - name: Desativar OTA experimental na distribuição Play
+        if: ${{ inputs.destino == 'google-play' }}
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('src/components/NavigatorUpdate.jsx','export default function NavigatorUpdate(){return null;}');"
+          npm run build
       - name: Preparar Java 21
         uses: actions/setup-java@v4
         with:

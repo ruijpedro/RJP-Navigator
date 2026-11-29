@@ -1,6 +1,6 @@
 {
   "name": "rjp-navigator",
-  "version": "4.2.4",
+  "version": "4.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,11 +9,12 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
     "prepare:maps": "node scripts/preload-map.mjs",
-    "pretest": "node scripts/restore-v40-compat.mjs",
+    "pretest": "node scripts/reapply-ip-nav.mjs",
     "repair:data": "node scripts/restore-v40-compat.mjs",
     "verify:network": "node scripts/verify-network.mjs",
     "prepare:pk": "node scripts/collect-national-pk.mjs",
-    "verify:pk": "node scripts/verify-pk.mjs"
+    "verify:pk": "node scripts/verify-pk.mjs",
+    "prebuild": "node scripts/reapply-ip-nav.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.2.0",
@@ -26,7 +27,11 @@
     "react-dom": "19.0.0",
     "jspdf": "2.5.2",
     "xlsx": "0.18.5",
-    "leaflet": "1.9.4"
+    "leaflet": "1.9.4",
+    "@capgo/capacitor-updater": "^7.0.0"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "overrides": {
+    "@babel/traverse": "7.29.15"
+  }
 }
