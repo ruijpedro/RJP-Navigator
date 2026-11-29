@@ -45,7 +45,7 @@ jobs:
           name: navigator-ota
           path: ota/
       - name: Publish experimental release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/feature/ip-rail-engine'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
