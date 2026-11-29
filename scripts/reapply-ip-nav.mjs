@@ -28,8 +28,23 @@ if(aboutStart>=0){
 
 if(!s.includes("import NavigatorUpdate from './components/NavigatorUpdate.jsx';"))s="import NavigatorUpdate from './components/NavigatorUpdate.jsx';\n"+s;
 if(!s.includes('<NavigatorUpdate/>'))s=s.replace('<footer>','<NavigatorUpdate/>\n  <footer>');
-s=s.replace(/RJP Navigator V4\.0 ·/g,'RJP Navigator V4.3.0 ·');
+const version=JSON.parse(await readFile('package.json','utf8')).version;
+s=s.replace(/RJP Navigator V\d+\.\d+(?:\.\d+)? ·/g,'RJP Navigator V'+version+' ·');
+s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,'');
+s=s.replace(/<p className="footnote">(?:O GPS guardado sobrepõe-se|Para confirmação topográfica|Exporta um JSON antes de desinstalar)[^<]*<\/p>/g,'');
+s=s.replace(/<p className="footnote">Não se criam percursos automáticos[^<]*<\/p>/g,'<p className="footnote">Confirme o acesso legal e seguro.</p>');
+s=s.replace(/<footer>RJP Navigator V[^<]*<\/footer>/g,'<footer>RJP Navigator V'+version+' · Não oficial</footer>');
 await writeFile(mainPath,s,'utf8');
+const nationalPath='src/components/NationalNavigator.jsx';
+let n=await readFile(nationalPath,'utf8');
+n=n.replace(/Rede Ferroviária Nacional · V[\d.]+/g,'Rede Nacional');
+n=n.replace(/<p>Geometria de toda a rede incorporada[^<]*<\/p>/g,'');
+n=n.replace(/<p className="footnote">(?:O eixo nacional vem|Hectómetros estimados:|Toca no eixo realçado|Fontes: Infraestruturas de Portugal|Nunca se extrapola)[\s\S]*?<\/p>/g,'');
+n=n.replace(/<p className="footnote">PK nacionais desenhados:[\s\S]*?<\/p>/g,'<p className="footnote">PK estimados, não certificados.</p>');
+n=n.replace(/<p className="footnote">\{network\?\.linhas[\s\S]*?<\/p>/g,'');
+n=n.replace('<p className="footnote">{NATIONAL_CATALOGUE_NOTE}</p>','');
+n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?<\/p>\}/g,'');
+await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
 sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-3-ip-experimental-2';`);
