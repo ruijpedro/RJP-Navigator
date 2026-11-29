@@ -34,6 +34,11 @@ s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,
 s=s.replace(/<p className="footnote">(?:O GPS guardado sobrepõe-se|Para confirmação topográfica|Exporta um JSON antes de desinstalar)[^<]*<\/p>/g,'');
 s=s.replace(/<p className="footnote">Não se criam percursos automáticos[^<]*<\/p>/g,'<p className="footnote">Confirme o acesso legal e seguro.</p>');
 s=s.replace(/<footer>RJP Navigator V[^<]*<\/footer>/g,'<footer>RJP Navigator V'+version+' · Não oficial</footer>');
+s=s.replace(/<footer>[^<]*<\/footer>/,'<footer>RJP Navigator V4.4.0</footer>');
+s=s.replace(/<p className="footnote">O GPS guardado sobrepõe-se[^<]*<\/p>/g,'');
+s=s.replace(/<p className="footnote">Para confirmação topográfica,[^<]*<\/p>/g,'');
+s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,'');
+s=s.replace(/<p className="footnote">Não se criam percursos automáticos[^<]*<\/p>/g,'<p className="footnote">Confirma o acesso legal e seguro no terreno.</p>');
 await writeFile(mainPath,s,'utf8');
 const nationalPath='src/components/NationalNavigator.jsx';
 let n=await readFile(nationalPath,'utf8');
@@ -47,7 +52,7 @@ n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
-sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-3-ip-experimental-2';`);
+sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-4-ip-experimental';`);
 if(!sw.includes("'data/ip/rail.json'")){
  const old="'data/linha-oeste-preload.json', 'data/rede-ferroviaria-nacional.json'";
  if(!sw.includes(old))throw Error('IP reapply: service worker cache list not found');
