@@ -52,7 +52,34 @@ s=s.replace('(p)=>{if(p)onPosition(p);}','(p,e)=>{if(p)onPosition(p);else if(e&&
 s=s.replace('onPosition,()=>{}, {enableHighAccuracy:true,maximumAge:8000,timeout:25000}','onPosition,e=>{if(active)setNotice("GPS: "+e.message)}, {enableHighAccuracy:true,maximumAge:3000,timeout:45000}');
 s=s.replace("const perm=await Geolocation.requestPermissions({permissions:['location']});","let perm=await Geolocation.checkPermissions();if(perm.location!=='granted')perm=await Geolocation.requestPermissions({permissions:['location']});");
 s=s.replace('RJP Navigator V4.4.0','RJP Navigator V4.5.0');
+// Compact GPS-first home; preserve all existing actions.
+s=s.replace(/<section className="card hero">[\s\S]*?<\/section>/,'');
+s=s.replace(/<section className="card"><h3>GPS atual<\/h3>[\s\S]*?<\/section>/,'');
+s=s.replace('Ações rápidas','Ações');
+s=s.replace('Ver 59 PN','Passagens de nível');
+s=s.replace('À espera de localização GPS. Se já deste autorização à app, a identificação aparece automaticamente; caso contrário, carrega em «Ativar GPS».','Ativa o GPS para localizar a linha e o PK.');
+s=s.replace('A carregar a rede ferroviária nacional integrada…','A carregar rede…');
+s=s.replace('Abrir linha no mapa nacional','Ver linha no mapa');
+s=s.replace('PK ainda sem calibração suficiente','PK indisponível');
+s=s.replace('Localizar um quilómetro','Pesquisar PK');
+s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,'');
+s=s.replace(/<p>PK 21\+191 — 191\+191 · carregamento automático, sem importar ficheiros<\/p>/g,'');
+s=s.replace('RJP Navigator V4.5.0','RJP Navigator V4.9.0');
+s=s.replace("import './style.css';","import './style.css';\nimport './navigator-v49.css';");
 await writeFile(mainPath,s,'utf8');
+await writeFile('src/navigator-v49.css',`
+header{padding:10px 14px!important;gap:10px!important}
+header h1{font-size:1.25rem!important;margin:0!important}
+nav{display:flex!important;overflow-x:auto;gap:6px!important;padding:8px!important;scrollbar-width:thin}
+nav button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 12px!important;border-radius:12px!important}
+.rjp-gps-nearest{border-radius:16px!important;padding:14px!important}
+.rjp-gps-nearest-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rjp-gps-nearest p{margin:6px 0!important}
+.quicksearch{gap:8px!important}
+.quicksearch input{min-width:0}
+.dashboard .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+@media(max-width:600px){.quicksearch{flex-wrap:wrap}.quicksearch input{flex:1}.rjp-gps-nearest-top button{min-height:44px}.dashboard{display:block!important}}
+`,'utf8');
 const nationalPath='src/components/NationalNavigator.jsx';
 let n=await readFile(nationalPath,'utf8');
 n=n.replace(/Rede Ferroviária Nacional · V[\d.]+/g,'Rede Nacional');
@@ -65,7 +92,7 @@ n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
-sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-5-ip-experimental';`);
+sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-9-ip-experimental';`);
 if(!sw.includes("'data/ip/rail.json'")){
  const old="'data/linha-oeste-preload.json', 'data/rede-ferroviaria-nacional.json'";
  if(!sw.includes(old))throw Error('IP reapply: service worker cache list not found');
