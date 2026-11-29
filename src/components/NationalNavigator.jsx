@@ -252,7 +252,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
  const routeStatus=calibration.ready?`Calibração estimada entre ${formatPK(calibration.span[0])} e ${formatPK(calibration.span[1])} — ${calibration.anchors.length} referências${calibration.verified?' verificadas':' (algumas por validar)'}`:calibration.reason;
  const linesWithAnchors=new Set([...Object.entries(anchors).filter(([,a])=>a.length>=2).map(([k])=>k),...Object.entries(pkReferences?.lines||{}).filter(([,a])=>a.length>=2).map(([key])=>key.split('|')[0])]).size;
  return <main className="national-view">
-  <section className="card national-lead"><div><h2>Rede Ferroviária Nacional · V4.2.4</h2><p>Geometria de toda a rede incorporada na WebApp/APK e motor de calibração por linha. A Linha do Oeste mantém a sua área de responsabilidade no separador original.</p></div>
+  <section className="card national-lead"><div><h2>Rede Nacional</h2></div>
    <div className="national-stats"><span><b>{opts.length}</b> linhas no catálogo</span><span><b>{nationalKmLayer.calibrated}/{nationalKmLayer.segments}</b> troços com PK indicativos</span><span><b>{linesWithAnchors}</b> com ≥2 referências</span><span><b>{(network?.linhas||[]).reduce((n,l)=>n+(l.segmentos?.filter(s=>s.coords?.length>1).length||0),0)}</b> segmentos nacionais disponíveis</span></div>
   </section>
   <p className="footnote national-pk-load"><strong>Referências quilométricas nacionais:</strong> {pkStatus||"A verificar…"}. Apenas referências compatíveis com o troço são utilizadas; os marcos OSM não são certificados.</p>
@@ -262,28 +262,28 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     {networkError&&<p className="warning">{networkError}</p>}
     <h3>Selecionar linha</h3><select aria-label="Linha ferroviária" value={lineId} onChange={e=>setLineId(e.target.value)}>{opts.map(x=><option key={x.id} value={x.id}>{x.nome}</option>)}</select>
     {nationalSegments.length>1&&<label>Troço da linha <select aria-label="Troço ferroviário" value={segmentIndex} onChange={e=>setSegmentIndex(Number(e.target.value))}>{nationalSegments.map((seg,i)=><option value={i} key={i}>Troço {i+1} · {Array.isArray(seg.coords)?seg.coords.length:0} vértices</option>)}</select></label>}
-    <p className="footnote">{network?.linhas?.length||0} linhas na base nacional, {nationalSegments.length} troços na linha selecionada. A geometria é integrada no pacote; PK estimados apenas entre referências compatíveis.</p>
-    <p className="footnote">{NATIONAL_CATALOGUE_NOTE}</p>
+    
+    
     <p><strong>Estado:</strong> {routeStatus}</p>
-    <p className="footnote">O eixo nacional vem do pacote compilado, sem importação manual. As imagens de ruas (OpenStreetMap) e a atualização de estradas continuam a precisar de internet.</p>
+    
     <button type="button" disabled={busy} onClick={fetchLineOSM}>{busy?'A consultar OSM...':'Procurar eixo OSM desta linha'}</button>
     <button type="button" disabled={milestoneBusy||!currentRoute} onClick={()=>fetchMilestones(false)}>{milestoneBusy?'A procurar marcos...':'Procurar marcos PK no OpenStreetMap'}</button>
     <label className="national-check national-km-toggle"><input type="checkbox" checked={showNationalKm} onChange={e=>setShowNationalKm(e.target.checked)}/> Mostrar quilómetros (PK) de toda a Rede Nacional</label>
     <p className="footnote">PK nacionais desenhados: {nationalKmLayer.markers.length} pontos de quilómetro inteiro em {nationalKmLayer.calibrated} troços; {nationalKmLayer.withoutPK} troços sem referências adequadas. Aproxima o mapa para veres mais rótulos. <strong>Valores estimados, não certificados</strong> salvo validação explícita.</p>
     <label className="national-check hecto-toggle"><input type="checkbox" checked={showHectometers} onChange={e=>setShowHectometers(e.target.checked)}/> Mostrar hectométricos (100 m) e marcos OSM da linha selecionada</label>
-    <p className="footnote">Hectómetros estimados: {hectometers.length} · Marcos OSM na linha/troço: {combinedMilestones.length} (incorporados: {bundledMilestones.length}) · Aceites como referências adicionais: {enhanced.accepted.length}. Os marcadores são desenhados ao aproximar o mapa (zoom 11+).</p>
+    
     {calibration.ready&&<p className="footnote">Calibração: {diagnostics.quality}; {diagnostics.warnings} intervalos com alertas; maior distância entre âncoras: {Math.round(diagnostics.worstGapMeters||0)} m. Nenhum marco OSM é certificado automaticamente.</p>}
     <label className="file-action national-file">Importar eixo GeoJSON WGS84<input ref={geoInput} type="file" accept=".geojson,.json" onChange={e=>importRoute(e.target.files?.[0])}/></label>
     <div className="national-separator"><h3>PK nesta linha</h3>
      <div className="inline-fields"><input aria-label="PK nacional" value={searchPK} onChange={e=>setSearchPK(e.target.value)} placeholder="Ex.: 115+350"/><button type="button" onClick={findPK}>Localizar PK</button></div>
-     <p className="footnote">Nunca se extrapola um PK para fora de dois pontos de referência. Não são confundidos quilómetros de linhas diferentes.</p>
+     
     </div>
     <div className="national-separator"><h3>Adicionar linha/ramal</h3><div className="inline-fields"><input aria-label="Nome nova linha" value={customName} onChange={e=>setCustomName(e.target.value)} placeholder="Designação ferroviária"/><button onClick={addCustom}>Adicionar</button></div></div>
    </div>
    <section className="card national-map-card"><h3>Mapa ferroviário de Portugal</h3>
     {gpsNear&&<div className="national-message"><strong>GPS: {gpsNear.line}</strong> · {gpsNear.pkLabel?'PK '+gpsNear.pkLabel+' (estimado)':'PK sem calibração'} · {gpsNear.offsetMeters} m até ao eixo. {gpsNear.calibrationStatus}</div>}
     <NationalMap route={calibration.route||currentRoute} segments={currentSegments} network={network} calibration={calibration} selectedPoint={selectedPoint} onPick={pick} showHectometers={showHectometers} hectometers={hectometers} milestones={evaluatedMilestones} nationalKm={nationalKmLayer.markers} showNationalKm={showNationalKm}/>
-    <p className="footnote">Toca no eixo realçado para obter coordenadas. Camada opcional: roxo = hectómetros virtuais de 100 m (visíveis com zoom ≥ 11); azul = marcos OSM coerentes por validar; laranja = marcos OSM discordantes. A posição não substitui a referenciação oficial.</p>
+    <p className="footnote">Toca na linha para localizar um PK.</p>
     {notice&&<div className="national-message">{notice}<button onClick={()=>setNotice('')} aria-label="Fechar aviso">×</button></div>}
     {selectedPoint&&<div className="national-result"><h3>{selectedPoint.pk!=null?`PK ${formatPK(selectedPoint.pk)}`:'Ponto ferroviário (PK ainda não calibrado)'}</h3>
      <dl><dt>Linha</dt><dd>{line.nome}</dd><dt>GPS ferroviário</dt><dd>{coord(selectedPoint)}</dd><dt>Estado</dt><dd>{selectedPoint.status}</dd>
@@ -295,7 +295,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     </div>}
    </section>
   </section>
-  <section className="card national-data"><h2>Calibração nacional por referências PK/GPS</h2><p>Importa de uma só vez referências de várias linhas. Cada par de coordenadas é associado à respetiva linha, e as estimativas são interpoladas apenas entre referências coerentes.</p>
+  <section className="card national-data"><h2>Calibração PK/GPS</h2>
    <div className="actions"><label className="file-action">Importar CSV de referências<input ref={csvInput} type="file" accept=".csv,.txt,text/csv" onChange={e=>importAnchors(e.target.files?.[0])}/></label><button onClick={exportCSV}>Exportar referências CSV</button><button onClick={exportJSON}>Backup nacional JSON</button><label className="file-action">Restaurar backup JSON<input ref={backupInput} type="file" accept=".json" onChange={e=>importBackup(e.target.files?.[0])}/></label></div>
    <code>linha;pk;latitude;longitude</code><pre className="national-csv">Linha do Oeste;21+191;38.7975269;-9.3131841{String.fromCharCode(10)}Linha do Oeste;191+191;40.0099762;-8.8131480</pre>
    <p className="footnote"><strong>Exemplo de formato, não dados certificados.</strong> Os extremos do Oeste vieram de imagens com sistema de coordenadas ainda por confirmar; não ficam automaticamente classificados como verificados.</p>
