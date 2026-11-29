@@ -51,7 +51,7 @@ s=s.replace('if(p)onPosition(p);','if(p)onPosition(p);');
 s=s.replace('(p)=>{if(p)onPosition(p);}','(p,e)=>{if(p)onPosition(p);else if(e&&active)setNotice("GPS indisponível: "+(e.message||"verifica a localização"));}');
 s=s.replace('onPosition,()=>{}, {enableHighAccuracy:true,maximumAge:8000,timeout:25000}','onPosition,e=>{if(active)setNotice("GPS: "+e.message)}, {enableHighAccuracy:true,maximumAge:3000,timeout:45000}');
 s=s.replace("const perm=await Geolocation.requestPermissions({permissions:['location']});","let perm=await Geolocation.checkPermissions();if(perm.location!=='granted')perm=await Geolocation.requestPermissions({permissions:['location']});");
-s=s.replace('RJP Navigator V4.4.0','RJP Navigator V5.0.0');
+s=s.replace('RJP Navigator V4.4.0','RJP Navigator V4.5.0');
 await writeFile(mainPath,s,'utf8');
 const nationalPath='src/components/NationalNavigator.jsx';
 let n=await readFile(nationalPath,'utf8');
@@ -65,7 +65,7 @@ n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
-sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v5-0-ip-experimental';`);
+sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-5-ip-experimental';`);
 if(!sw.includes("'data/ip/rail.json'")){
  const old="'data/linha-oeste-preload.json', 'data/rede-ferroviaria-nacional.json'";
  if(!sw.includes(old))throw Error('IP reapply: service worker cache list not found');
