@@ -1,6 +1,6 @@
 {
   "name": "rjp-navigator",
-  "version": "4.2.4",
+  "version": "4.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,7 +27,8 @@
     "react-dom": "19.0.0",
     "jspdf": "2.5.2",
     "xlsx": "0.18.5",
-    "leaflet": "1.9.4"
+    "leaflet": "1.9.4",
+    "@capgo/capacitor-updater": "^7.0.0"
   },
   "devDependencies": {},
   "overrides": {
