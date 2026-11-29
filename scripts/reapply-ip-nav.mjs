@@ -26,6 +26,9 @@ if(aboutStart>=0){
  }
 }
 
+if(!s.includes("import NavigatorUpdate from './components/NavigatorUpdate.jsx';"))s="import NavigatorUpdate from './components/NavigatorUpdate.jsx';\n"+s;
+if(!s.includes('<NavigatorUpdate/>'))s=s.replace('<footer>','<NavigatorUpdate/>\n  <footer>');
+s=s.replace(/RJP Navigator V4\.0 ·/g,'RJP Navigator V4.3.0 ·');
 await writeFile(mainPath,s,'utf8');
 
 let sw=await readFile(swPath,'utf8');
