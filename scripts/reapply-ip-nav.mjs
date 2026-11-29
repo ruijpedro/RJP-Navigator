@@ -39,6 +39,19 @@ s=s.replace(/<p className="footnote">O GPS guardado sobrepõe-se[^<]*<\/p>/g,'')
 s=s.replace(/<p className="footnote">Para confirmação topográfica,[^<]*<\/p>/g,'');
 s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,'');
 s=s.replace(/<p className="footnote">Não se criam percursos automáticos[^<]*<\/p>/g,'<p className="footnote">Confirma o acesso legal e seguro no terreno.</p>');
+// V5: apply after legacy compatibility restoration.
+s=s.replace(/<h1>RJP Navigator <span>[^<]*<\/span><\/h1><p>[^<]*<\/p>/,'<h1>RJP Navigator</h1>');
+s=s.replace(/<div className="header-pill">[^<]*<\/div>/,'');
+s=s.replace("useState('mapa'),[q","useState('inicio'),[q");
+s=s.replace("['inicio','Início'],['nacional','Rede Nacional'],['locais','Locais'],['pn','Passagens de nível'],['km','PK/Km'],['mapa','Linha do Oeste'],['novo','Novo local'],['desloc','Deslocações']","['inicio','⌖ GPS'],['nacional','▧ Rede'],['mapa','◇ Oeste'],['km','PK'],['locais','Locais'],['pn','PN'],['novo','+ Local'],['desloc','Deslocações']");
+s=s.replaceAll('timeout:16000','timeout:45000').replaceAll('maximumAge:0','maximumAge:3000');
+s=s.replace('Date.now()-lastSaved<7500','Date.now()-lastSaved<2000');
+s=s.replace('timeout:20000,maximumAge:8000','timeout:30000,maximumAge:3000,minimumUpdateInterval:2000');
+s=s.replace('if(p)onPosition(p);','if(p)onPosition(p);');
+s=s.replace('(p)=>{if(p)onPosition(p);}','(p,e)=>{if(p)onPosition(p);else if(e&&active)setNotice("GPS indisponível: "+(e.message||"verifica a localização"));}');
+s=s.replace('onPosition,()=>{}, {enableHighAccuracy:true,maximumAge:8000,timeout:25000}','onPosition,e=>{if(active)setNotice("GPS: "+e.message)}, {enableHighAccuracy:true,maximumAge:3000,timeout:45000}');
+s=s.replace("const perm=await Geolocation.requestPermissions({permissions:['location']});","let perm=await Geolocation.checkPermissions();if(perm.location!=='granted')perm=await Geolocation.requestPermissions({permissions:['location']});");
+s=s.replace('RJP Navigator V4.4.0','RJP Navigator V5.0.0');
 await writeFile(mainPath,s,'utf8');
 const nationalPath='src/components/NationalNavigator.jsx';
 let n=await readFile(nationalPath,'utf8');
@@ -52,7 +65,7 @@ n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
-sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-4-ip-experimental';`);
+sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v5-0-ip-experimental';`);
 if(!sw.includes("'data/ip/rail.json'")){
  const old="'data/linha-oeste-preload.json', 'data/rede-ferroviaria-nacional.json'";
  if(!sw.includes(old))throw Error('IP reapply: service worker cache list not found');
