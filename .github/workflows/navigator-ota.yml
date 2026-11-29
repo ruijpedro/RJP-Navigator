@@ -1,0 +1,54 @@
+name: Navigator OTA experimental
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ip-rail-engine]
+    paths:
+      - '.github/workflows/navigator-ota.yml'
+      - 'package.json'
+      - 'src/**'
+      - 'scripts/**'
+permissions:
+  contents: write
+concurrency:
+  group: navigator-ota-experimental
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --include=dev --no-audit --no-fund --legacy-peer-deps --package-lock=false --registry=https://registry.npmjs.org/
+      - run: npm run repair:data && npm run verify:network && npm test
+      - run: npm run prepare:pk && npm run verify:pk && npm run prepare:maps && npm run build
+      - name: Package OTA
+        run: |
+          test -s dist/index.html
+          test -s dist/data/ip/rail.json
+          test -s dist/data/ip/road.json
+          test -s dist/data/ip/stations.json
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p ota
+          (cd dist && zip -qr "../ota/navigator-$VERSION.zip" .)
+          python3 - "$VERSION" <<'PY'
+          import hashlib,json,sys,pathlib
+          v=sys.argv[1]
+          p=pathlib.Path('ota/navigator-'+v+'.zip')
+          m=dict(schema=1,channel='experimental',nativeBase='4.3.0',version=v,url='https://github.com/ruijpedro/RJP-Navigator/releases/download/navigator-ota-experimental/'+p.name,checksum=hashlib.sha256(p.read_bytes()).hexdigest())
+          pathlib.Path('ota/manifest.json').write_text(json.dumps(m))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: navigator-ota
+          path: ota/
+      - name: Publish experimental release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view navigator-ota-experimental >/dev/null 2>&1 || gh release create navigator-ota-experimental --target "$GITHUB_SHA" --prerelease --title "Navigator OTA experimental"
+          gh release upload navigator-ota-experimental ota/navigator-*.zip --clobber
+          gh release upload navigator-ota-experimental ota/manifest.json --clobber
