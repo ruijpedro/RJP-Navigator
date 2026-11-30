@@ -74,7 +74,7 @@ s=s.replace("import './style.css';","import './style.css';\nimport './navigator-
  s=s.replace(/setNotice\(`GPS atualizado, precisão aproximada ±\$\{g.acc\} m\.\`\);/g,'');
  const gpsStart=s.indexOf('   {gps&&<p className="rjp-gps-admin"');
  const gpsEnd=s.indexOf('  </section>',gpsStart);
- if(gpsStart>=0&&gpsEnd>gpsStart){
+ if(gpsStart>=0&&gpsEnd>gpsStart&&!s.includes("Informação ferroviária e segurança")){
   const old=s.slice(gpsStart,gpsEnd);
   const diagnosticStart=old.indexOf('   {nationalLoading');
   if(diagnosticStart<0)throw Error('GPS diagnostic anchor missing');
