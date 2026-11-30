@@ -114,6 +114,9 @@ s=s.replace("import './style.css';","import './style.css';\nimport './navigator-
  s=s.replace(/\{desloc\.length===0\?<p>Sem deslocações registadas\.<\/p>:[\s\S]*?<\/table><\/div>\}/g,'');
  s=s.replace(/(Exporta um JSON antes de desinstalar ou limpar os dados da app\.[\s\S]*?<\/p>)<\/main>\}/,'$1</details>}');
 
+// Match the backup panel closing tag even if earlier compatibility patches changed its note.
+const backupStart=s.indexOf('<details className="card records"><summary>Cópia de segurança</summary>');
+if(backupStart>=0){const tail=s.slice(backupStart);const end=tail.indexOf('</main>}');const closed=tail.indexOf('</details>}');if(end>=0&&(closed<0||end<closed))s=s.slice(0,backupStart)+tail.replace('</main>}','</details>}');}
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3!important}.leaflet-control-attribution a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:inherit!important;border:0!important;border-radius:0!important;font-size:inherit!important;font-weight:normal!important}
