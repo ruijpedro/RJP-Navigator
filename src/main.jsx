@@ -366,17 +366,18 @@ function App(){
    <div className="rjp-gps-nearest-top"><div className="rjp-gps-place-heading"><strong aria-live="polite">{!gps?'Localização indisponível':gpsAreaLoading?'A identificar localização…':gpsPlace.location||'Localização não identificada'}</strong></div>
     <button type="button" onClick={obterGPS}>{gps?'Atualizar GPS':'Ativar GPS'}</button>
    </div>
-   {gps&&<p className="rjp-gps-admin" aria-label="Coordenadas GPS">GPS: {formatGPSCoordinates(gps)} (±{gps.acc} m){gpsAreaError?' · Nome do local indisponível':''}</p>}
+   {gps&&<p className="rjp-gps-admin">Prec.: ±{gps.acc} m</p>}
+  </section>
+  {tab!=='nacional'&&<section className="quicksearch"><div><b>Localizar um quilómetro</b><small>Introduz um PK ou toca no eixo ferroviário para identificar PK, GPS e área geográfica</small></div><input aria-label="PK a localizar" value={pkBusca} onChange={e=>setPkBusca(e.target.value)} onKeyDown={e=>e.key==='Enter'&&procurarPK()}/><button onClick={procurarPK}>Localizar PK</button></section>}
+  {tab==='nacional'&&<details className="card"><summary>Informação ferroviária e segurança</summary>
    {nationalLoading?<p>A carregar a rede ferroviária nacional integrada…</p>:nationalError?<p className="warning">{nationalError}. Confirma se a compilação incluiu <code>data/rede-ferroviaria-nacional.json</code>.</p>:
     !gps?<p>À espera de localização GPS. Se já deste autorização à app, a identificação aparece automaticamente; caso contrário, carrega em «Ativar GPS».</p>:
     nearestGPS?.nearest?<>
      <p><strong>{nearestGPS.nearest.line}</strong> · {nearestGPS.nearest.pkLabel?`PK ${nearestGPS.nearest.pkLabel} (estimado)`:'PK ainda sem calibração suficiente'} · {nearestGPS.nearest.offsetMeters} m da via</p>
      <p className="footnote">Precisão GPS: ±{gps.acc} m · {nearestGPS.nearest.calibrationStatus}. {nearestGPS.ambiguous?'Existem outras linhas muito próximas; confirma a linha.':''} {nearestGPS.farFromRail?'A localização está longe da ferrovia; não usar para operações junto à via.':''}</p>
      {nearestGPS.ambiguous&&<p className="footnote">Alternativas: {nearestGPS.alternatives.map(a=>`${a.line} (${a.distance} m)`).join(' · ')}</p>}
-     <button type="button" onClick={goToDetectedLine}>Abrir linha no mapa nacional</button>
     </>:<p>{nearestGPS?.error||'Não foi possível localizar uma linha a partir do GPS.'}</p>}
-  </section>
-  {tab!=='nacional'&&<section className="quicksearch"><div><b>Localizar um quilómetro</b><small>Introduz um PK ou toca no eixo ferroviário para identificar PK, GPS e área geográfica</small></div><input aria-label="PK a localizar" value={pkBusca} onChange={e=>setPkBusca(e.target.value)} onKeyDown={e=>e.key==='Enter'&&procurarPK()}/><button onClick={procurarPK}>Localizar PK</button></section>}
+  </details>}
   {tab==='nacional'&&<NationalNavigator oesteRoute={route} obterGPS={obterGPS} network={nationalNetwork} networkLoading={nationalLoading} networkError={nationalError} focusLine={nationalFocus} gpsNear={nearestGPS?.nearest||null} pkReferences={nationalPKRefs} pkStatus={nationalPKStatus}/>}
   {tab==='inicio'&&<main className="grid dashboard">
    <section className="card hero"><h2>O teu troço da Linha do Oeste</h2><p>Do PK <strong>21+191 (Belas / Sintra)</strong> ao PK <strong>191+191 (Carriço / Pombal)</strong>, com 170 km de referência.</p><p>O traçado ferroviário pode ser realçado no mapa. A geolocalização de cada PK exige geometria ferroviária georreferenciada e calibração.</p><div className="stats">{[['59','Passagens de nível'],['38','Estações / apeadeiros'],[String(countConfirmed),'GPS confirmados em campo'],[String(countEstimated),'Coordenadas por cartografia/estimativa'],[String(osmMatched),'Ativos associados ao OSM'],[route?'Disponível':'Pendente','Traçado georreferenciado']].map(([n,lab])=><div key={lab}><b>{n}</b><span>{lab}</span></div>)}</div></section>
