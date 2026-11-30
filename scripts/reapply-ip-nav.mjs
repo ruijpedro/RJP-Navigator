@@ -132,3 +132,5 @@ if(!sw.includes("'data/ip/rail.json'")){
 sw=sw.replace('Promise.allSettled(required.map(url => cache.add(url)))','cache.addAll(required)');
 await writeFile(swPath,sw,'utf8');
 console.log('IP Navigator interface + offline cache preserved');
+
+// Trigger OTA after updating inventory regression expectations.
