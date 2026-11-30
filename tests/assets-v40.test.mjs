@@ -29,12 +29,13 @@ test('V4 assinala tipos futuros sem alterar o código e oculta estados inativos'
  const all=normalizeAssetsPayload(feed(rows));assert.equal(all.at(-1).tipo,'BC');
  all[0].estado='Inativo';assert.equal(assetIsActive(all[0]),false);assert.equal(pnFromAssets(all).length,102);
 });
-test('V4 rejeita ID, PK e GPS inválidos e não substitui a cache com folha parcial',()=>{
+test('V4 rejeita ID e PK inválidos, preserva inventário com GPS por validar',()=>{
  assert.throws(()=>normalizeAssetsPayload(feed([])),/incompleta/);
  assert.throws(()=>normalizeAssetsPayload(feed(example.slice(0,10))),/incompleta/);
  assert.throws(()=>normalizeAssetsPayload(feed([...example,example[0]])),/ID repetido/);
  assert.throws(()=>normalizeAssetsPayload(feed([...example,{...example[0],id:'NEW',pk:example[1].pk}])),/duplicados/);
- assert.throws(()=>normalizeAssetsPayload(feed(example.map((x,i)=>i?x:{...x,lat:'90.99',lng:'-9'}))),/GPS inválido/);
+ const repaired=normalizeAssetsPayload(feed(example.map((x,i)=>i?x:{...x,lat:'90.99',lng:'-9'})));
+ assert.equal(repaired.length,103);assert.equal(repaired[0].lat,'');assert.equal(repaired[0].lng,'');
  assert.throws(()=>normalizeAssetsPayload(feed(example.map((x,i)=>i?x:{...x,pk:'quebrado'}))),/PK inválido/);
  assert.equal(isValidCachedAssets(feed()),true);
  assert.equal(isValidCachedAssets(feed(example.slice(0,10))),false);
