@@ -16,7 +16,9 @@ assert(/applicationId\s*["']pt\.rjp\.navigator["']/.test(build),'Application ID 
 build=build.replace(/applicationId\s*["']pt\.rjp\.navigator["']/,'applicationId "'+identity+'"');
 assert(/versionCode\s+\d+/.test(build),'versionCode em falta');
 build=build.replace(/versionCode\s+\d+/,'versionCode '+(1000+run));
-build=build.replace(/versionName\s+["'][^"']+["']/,'versionName "1.0.'+run+'"');
+const version=JSON.parse(readFileSync('package.json','utf8')).version;
+assert(/^\d+\.\d+\.\d+$/.test(version),'Versão inválida');
+build=build.replace(/versionName\s+["'][^"']+["']/,'versionName "'+version+'"');
 if(play){
   const vars=['RJP_PLAY_KEYSTORE_PATH','RJP_PLAY_STORE_PASSWORD','RJP_PLAY_KEY_ALIAS','RJP_PLAY_KEY_PASSWORD'];
   for(const key of vars)assert(process.env[key],`Falta a variável secreta ${key}`);
