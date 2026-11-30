@@ -87,6 +87,16 @@ s=s.replace("import './style.css';","import './style.css';\nimport './navigator-
  s=s.replace('<h1>RJP Navigator</h1>','<h1>RJP Navigator <span>v'+version+'</span></h1>');
  s=s.replace(/<footer>[^<]*<\/footer>/,'<footer>RJP Navigator V'+version+' · Não oficial</footer>');
 
+
+ // V4.9.2: preserve internal PK keys, normalize visible PKs and tolerate missing GPS.
+ s=s.replace(/(\d{1,3})\+(\d{3})/g,'$1,$2');
+ s=s.replace(/setPkBusca\(current\.pk\)/g,"setPkBusca(String(current.pk).replace('+',','))");
+ s=s.replace(/<input([^>]*value=\{pkBusca\}[^>]*)>/g,(all)=>all.replace('value={pkBusca}',"value={String(pkBusca).replace('+',',')}"));
+ const syncPath='src/lib/assets-sync.js';
+ let sync=await readFile(syncPath,'utf8');
+ sync=sync.replace("if(!latRaw||!lngRaw||!validGPS(lat,lng))throw Error('GPS inválido em '+id);","if(!latRaw||!lngRaw||!validGPS(lat,lng)){lat='';lng='';}");
+ await writeFile(syncPath,sync,'utf8');
+
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 header{padding:10px 14px!important;gap:10px!important}
