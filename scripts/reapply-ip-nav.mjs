@@ -106,6 +106,14 @@ s=s.replace("import './style.css';","import './style.css';\nimport './navigator-
  s=s.replace('<p className="footnote">{current.observacoes}</p>','{current.observacoes&&<details><summary>Observações</summary><p className="footnote">{current.observacoes}</p></details>}');
  s=s.replace('<dt>Fiabilidade</dt><dd>{current.gpsStatus}{current.gpsNote?', '<dt>Fiabilidade</dt><dd>{current.gpsStatus}{current.gpsNote?');
 
+
+ // V5.0.2: Agenda RJP replaces travel logging; retain backup and historical data.
+ s=s.replace(",['desloc','Deslocações']",'');
+ s=s.replace(/<button onClick=\{\(\)=>registarDeslocacao\(current\)\}>Registar deslocação<\/button>/g,'');
+ s=s.replace("{tab==='desloc'&&<main className=\"card records\"><h2>Deslocações e cópia de dados</h2>","{tab==='inicio'&&<details className=\"card records\"><summary>Cópia de segurança</summary>");
+ s=s.replace(/\{desloc\.length===0\?<p>Sem deslocações registadas\.<\/p>:[\s\S]*?<\/table><\/div>\}/g,'');
+ s=s.replace(/(Exporta um JSON antes de desinstalar ou limpar os dados da app\.[\s\S]*?<\/p>)<\/main>\}/,'$1</details>}');
+
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3!important}.leaflet-control-attribution a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:inherit!important;border:0!important;border-radius:0!important;font-size:inherit!important;font-weight:normal!important}
