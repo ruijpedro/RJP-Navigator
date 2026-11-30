@@ -97,8 +97,18 @@ s=s.replace("import './style.css';","import './style.css';\nimport './navigator-
  sync=sync.replace("if(!latRaw||!lngRaw||!validGPS(lat,lng))throw Error('GPS inválido em '+id);","if(!latRaw||!lngRaw||!validGPS(lat,lng)){lat='';lng='';}");
  await writeFile(syncPath,sync,'utf8');
 
+
+ // V5.0.1: compact Oeste map and retain technical notes on demand.
+ s=s.replace(/<p className="footnote"><b>Toque na linha azul\/turquesa<\/b>[\s\S]*?<\/p>/,'<p className="footnote">🟡 Estimado · 🔵 OSM · 🟢 GPS confirmado. Toque na via para consultar o PK.</p>');
+ s=s.replace(/<p className="footnote">Para ver <b>a linha e os pontos no Google Maps<\/b>[\s\S]*?<\/p>/g,'');
+ s=s.replace(/<p className="footnote">Para confirmação topográfica,[\s\S]*?<\/p>/g,'');
+ if(!s.includes('<summary>Ferramentas do mapa</summary>'))s=s.replace(/(<div className="map-tools">[\s\S]*?<\/div>)/,'<details><summary>Ferramentas do mapa</summary>$1<p className="footnote">KML: importar no Google My Maps. GeoJSON: WGS84, eixo contínuo.</p></details>');
+ s=s.replace('<p className="footnote">{current.observacoes}</p>','{current.observacoes&&<details><summary>Observações</summary><p className="footnote">{current.observacoes}</p></details>}');
+ s=s.replace('<dt>Fiabilidade</dt><dd>{current.gpsStatus}{current.gpsNote?', '<dt>Fiabilidade</dt><dd>{current.gpsStatus}{current.gpsNote?');
+
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
+.leaflet-control-attribution{font-size:10px!important;line-height:1.3!important}.leaflet-control-attribution a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:inherit!important;border:0!important;border-radius:0!important;font-size:inherit!important;font-weight:normal!important}
 header{padding:10px 14px!important;gap:10px!important}
 header h1{font-size:1.25rem!important;margin:0!important}
 nav{display:flex!important;overflow-x:auto;gap:6px!important;padding:8px!important;scrollbar-width:thin}
