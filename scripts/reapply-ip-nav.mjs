@@ -66,6 +66,27 @@ s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,
 s=s.replace(/<p>PK 21\+191 — 191\+191 · carregamento automático, sem importar ficheiros<\/p>/g,'');
 s=s.replace('RJP Navigator V4.5.0','RJP Navigator V4.9.0');
 s=s.replace("import './style.css';","import './style.css';\nimport './navigator-v49.css';");
+
+ // V4.9.1: compact panels after compatibility repair.
+ s=s.replace('Inventário ferroviário · atualização automática','Inventário ferroviário');
+ s=s.replace(/<p className="footnote">Uma única tabela Google Sheets[^<]*<\/p>/g,'');
+ s=s.replace(/(<p className="pn-sync-info"><strong>Ligação central:[\s\S]*?<\/p>)/g,'<details><summary>Configuração</summary>$1</details>');
+ s=s.replace(/setNotice\(`GPS atualizado, precisão aproximada ±\$\{g.acc\} m\.\`\);/g,'');
+ const gpsStart=s.indexOf('   {gps&&<p className="rjp-gps-admin"');
+ const gpsEnd=s.indexOf('  </section>',gpsStart);
+ if(gpsStart>=0&&gpsEnd>gpsStart){
+  const old=s.slice(gpsStart,gpsEnd);
+  const diagnosticStart=old.indexOf('   {nationalLoading');
+  if(diagnosticStart<0)throw Error('GPS diagnostic anchor missing');
+  const diagnostic=old.slice(diagnosticStart).replace(/<button type="button" onClick=\{goToDetectedLine\}>[^<]*<\/button>/g,'');
+  s=s.slice(0,gpsStart)+'   {gps&&<p className="rjp-gps-admin">Prec.: ±{gps.acc} m</p>}\n'+s.slice(gpsEnd);
+  const marker="  {tab==='nacional'&&<NationalNavigator";
+  if(!s.includes(marker))throw Error('National navigator anchor missing');
+  s=s.replace(marker,"  {tab==='nacional'&&<details className=\"card\"><summary>Informação ferroviária e segurança</summary>\n"+diagnostic+"  </details>}\n"+marker);
+ }
+ s=s.replace('<h1>RJP Navigator</h1>','<h1>RJP Navigator <span>v'+version+'</span></h1>');
+ s=s.replace(/<footer>[^<]*<\/footer>/,'<footer>RJP Navigator V'+version+' · Não oficial</footer>');
+
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 header{padding:10px 14px!important;gap:10px!important}
