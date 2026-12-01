@@ -55,6 +55,7 @@ def main():
             raise RuntimeError("Shapefile incompleto: "+ext)
     reader=shapefile.Reader(str(TMP/"Rede_Rodoviaria.shp"),encoding="utf-8")
     transform=Transformer.from_crs(3763,4326,always_xy=True)
+    print('Campos DBF:', json.dumps([f[0] for f in reader.fields[1:]],ensure_ascii=False))
     total=0
     with OUT.open("w",encoding="utf-8") as f:
         f.write("[")
@@ -80,6 +81,7 @@ def main():
                 name=n if n else (road1 or "Estrada sem número")
                 item={"name":name,"detail":attrs.get("distrito","").strip(),
                       "category":attrs.get("categoria","").strip(),"route":road1,
+                      "sourceAttributes":{k:v for k,v in attrs.items() if isinstance(v,(str,int,float,bool)) and (not isinstance(v,float) or math.isfinite(v))},
                       "points":wgs,"bbox":[min(p[0] for p in wgs),min(p[1] for p in wgs),
                                          max(p[0] for p in wgs),max(p[1] for p in wgs)]}
                 if not first:f.write(",")
@@ -89,7 +91,7 @@ def main():
         f.write("]")
     mb=OUT.stat().st_size/1048576
     print("Rodovia IP:",total,"segmentos construídos;",round(mb,2),"MiB")
-    if total<25000 or mb>35:
+    if total<25000 or mb>100:
         raise RuntimeError("Contagem/tamanho de saída anormal; dados não validados")
 
 if __name__=="__main__":
