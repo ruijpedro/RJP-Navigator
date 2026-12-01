@@ -126,10 +126,12 @@ s=s.replace("{['locais','pn','km','mapa'].includes(tab)&&","{tab==='pn'&&<sectio
 
 
  // National quick search: hand off the selected line and PK to the calibrated national engine.
+ if(!s.includes('const [quickLine,setQuickLine]')){
  s=s.replace("const [pkBusca,setPkBusca]", "const [quickLine,setQuickLine]=useState(''),[quickRequest,setQuickRequest]=useState(null); const [pkBusca,setPkBusca]");
  s=s.replace('function procurarPK(){','function procurarPK(){if(!quickLine){setNotice("Seleciona a linha ferroviária.");return;}const nationalPk=parsePK(pkBusca);if(nationalPk==null){setNotice("Introduz um PK válido.");return;}setQuickRequest({line:quickLine,pk:pkBusca});changeTab("nacional");return;');
  s=s.replace(/<input([^>]*aria-label="PK a localizar"[^>]*)>/,'<select aria-label="Linha ferroviária a localizar" value={quickLine} onChange={e=>setQuickLine(e.target.value)}><option value="">Selecionar linha ferroviária</option>{(nationalNetwork?.linhas||[]).map(x=><option key={x.nome} value={x.nome}>{x.nome}</option>)}</select><input$1>');
  s=s.replace('<NationalNavigator oesteRoute=', '<NationalNavigator quickRequest={quickRequest} oesteRoute=');
+ }
 
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
@@ -156,12 +158,14 @@ n=n.replace(/<p className="footnote">\{network\?\.linhas[\s\S]*?<\/p>/g,'');
 n=n.replace('<p className="footnote">{NATIONAL_CATALOGUE_NOTE}</p>','');
 n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?<\/p>\}/g,'');
 
+ if(!n.includes('quickRequest=null')){
  n=n.replace('initialLine=', 'quickRequest=null,initialLine=');
  n=n.replace("useState(initialLine)", "useState(quickRequest?.line?idForLine(quickRequest.line)||String(quickRequest.line).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):initialLine)");
  n=n.replace("useState('115+350')","useState(quickRequest?.pk||'115+350')");
  n=n.replace("if(!focusLine)return;","if(quickRequest||!focusLine)return;");
  n=n.replace(' async function findRoad(', ' const quickDone=useRef(false); useEffect(()=>{if(quickRequest&&!quickDone.current&&!networkLoading){quickDone.current=true;findPK();}},[quickRequest,networkLoading,calibration]);\n async function findRoad(');
 
+}
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
