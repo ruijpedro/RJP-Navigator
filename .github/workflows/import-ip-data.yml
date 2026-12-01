@@ -38,6 +38,8 @@ jobs:
           assert len(d)>25000, len(d)
           assert all(x.get('points') and len(x['points'])>=2 for x in d)
           assert all('bbox' in x for x in d)
+          assert all(isinstance(x.get('sourceAttributes'),dict) for x in d)
+          print('Campos preservados:', sorted(set().union(*(x['sourceAttributes'].keys() for x in d))))
           print('Dados rodoviários validados:',len(d))
           PY
       - name: Guardar apenas na branch experimental
