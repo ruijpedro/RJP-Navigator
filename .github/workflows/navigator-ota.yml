@@ -24,6 +24,18 @@ jobs:
       - run: npm install --include=dev --no-audit --no-fund --legacy-peer-deps --package-lock=false --registry=https://registry.npmjs.org/
       - run: npm run repair:data && npm run verify:network && npm test
       - run: npm run prepare:pk && npm run verify:pk && npm run prepare:maps && npm run build
+      - name: Persist validated railway PK snapshot
+        if: github.ref == 'refs/heads/feature/ip-rail-engine'
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const d=JSON.parse(fs.readFileSync('public/data/referencias-pk-rfn.json')); console.log('PK:',d.assigned,'troços:',Object.keys(d.lines).length); if(!d.assigned)process.exit(2)" && {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/referencias-pk-rfn.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Persist validated railway PK references"
+              git push origin HEAD:feature/ip-rail-engine || echo "Snapshot not persisted: branch advanced"
+            fi
+          } || echo "No nonempty PK snapshot persisted"
       - name: Package OTA
         run: |
           test -s dist/index.html
