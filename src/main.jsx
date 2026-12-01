@@ -129,15 +129,16 @@ function App(){
    try{
     if(window.Capacitor?.isNativePlatform?.()){
      const {Geolocation}=await import('@capacitor/geolocation');geolocation=Geolocation;
-     const perm=await Geolocation.checkPermissions();
-     if(!active||!gpsTracking&&perm.location!=='granted'&&perm.coarseLocation!=='granted')return;
+     let perm=await Geolocation.checkPermissions();
+     if(active&&perm.location!=='granted'&&perm.coarseLocation!=='granted'&&['prompt','prompt-with-rationale'].includes(perm.location))perm=await Geolocation.requestPermissions({permissions:['location']});
+     if(!active)return;
      if(perm.location!=='granted'&&perm.coarseLocation!=='granted')return;
      watchId=await Geolocation.watchPosition({enableHighAccuracy:true,timeout:20000,maximumAge:8000},(p)=>{if(p)onPosition(p);});
      if(!active&&watchId!=null)await Geolocation.clearWatch({id:watchId});
     }else if(navigator.geolocation){
      let granted=gpsTracking;
      if(!granted&&navigator.permissions?.query){try{const perm=await navigator.permissions.query({name:'geolocation'});granted=perm.state==='granted';}catch{}}
-     if(!active||!granted)return;
+     if(!active)return;
      watchId=navigator.geolocation.watchPosition(onPosition,()=>{}, {enableHighAccuracy:true,maximumAge:8000,timeout:25000});
     }
    }catch{}
