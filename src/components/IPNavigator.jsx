@@ -18,6 +18,7 @@ export default function IPNavigator({gps,onGPS}){
  const [management,setManagement]=useState('');
  const [kind,setKind]=useState('road'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
  const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
+ const [targetPK,setTargetPK]=useState(''),[target,setTarget]=useState(null),[targetMessage,setTargetMessage]=useState('');
  const [pkInput,setPkInput]=useState(''),[calMessage,setCalMessage]=useState('');
  const mapEl=useRef(null),mapRef=useRef(null),layersRef=useRef(null);
  useEffect(()=>{
@@ -58,7 +59,7 @@ export default function IPNavigator({gps,onGPS}){
  const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
   const next={...anchors,[railKey]:list};
-  try{localStorage.setItem('rjp-ip-pk-v1',JSON.stringify(next));setAnchors(next);setCalMessage('Calibração guardada neste dispositivo.')}catch{setCalMessage('Não foi possível guardar a calibração.')}
+  try{localStorage.setItem('rjp-ip-road-pk-v1',JSON.stringify(next));setAnchors(next);setCalMessage('Calibração guardada neste dispositivo.')}catch{setCalMessage('Não foi possível guardar a calibração.')}
  }
  function exportCalibration(){
   const blob=new Blob([JSON.stringify({schema:1,anchors},null,2)],{type:'application/json'});
@@ -81,7 +82,7 @@ export default function IPNavigator({gps,onGPS}){
     if(Object.hasOwn(next,key)&&JSON.stringify(next[key])!==JSON.stringify(sorted))throw Error('Conflito com calibração local; exporte e resolva antes de importar');
     next[key]=sorted;count+=sorted.length;
    }
-   localStorage.setItem('rjp-ip-pk-v1',JSON.stringify(next));setAnchors(next);setCalMessage(count+' pontos importados, sem substituir calibrações existentes.');
+   localStorage.setItem('rjp-ip-road-pk-v1',JSON.stringify(next));setAnchors(next);setCalMessage(count+' pontos importados, sem substituir calibrações existentes.');
   }catch(e){setCalMessage('Importação rejeitada: '+e.message);}
  }
  function addAnchor(){
@@ -92,6 +93,19 @@ export default function IPNavigator({gps,onGPS}){
   const deltas=next.slice(1).map((a,i)=>a.pk-next[i].pk);
   if(deltas.length&&!(deltas.every(d=>d>0)||deltas.every(d=>d<0))){setCalMessage('PK incoerentes: os valores devem crescer ou decrescer ao longo do corredor. Verifique os pontos.');return;}
   saveAnchors(next);setPkInput('');
+ }
+ function locatePK(){
+ setTarget(null);setTargetMessage('');
+ const raw=targetPK.trim().replace('+',',').replace(',','.');
+ if(!/^\d+(?:\.\d{1,3})?$/.test(raw)||!selected){setTargetMessage('Selecione um troço e introduza um PK válido.');return;}
+ const key=JSON.stringify([selected.name,selected.detail,selected.points[0],selected.points.at(-1),selected.points.length]);
+ const value=Number(raw)*1000, list=anchors[key]||[];
+ const pair=list.slice(1).map((b,i)=>[list[i],b]).find(([a,b])=>a.pk!==b.pk&&value>=Math.min(a.pk,b.pk)&&value<=Math.max(a.pk,b.pk));
+ if(!pair){setTargetMessage('PK sem referências suficientes neste troço. Não é possível localizar com segurança.');return;}
+ const [a,b]=pair;let remaining=a.chainage+(b.chainage-a.chainage)*(value-a.pk)/(b.pk-a.pk);
+ const sy=111195,sx=sy*Math.cos(39.5*Math.PI/180);
+ for(let i=1;i<selected.points.length;i++){const p=selected.points[i-1],q=selected.points[i],d=Math.hypot((q[0]-p[0])*sy,(q[1]-p[1])*sx);if(d>0&&remaining>=0&&remaining<=d){const t=remaining/d;setTarget([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);setTargetMessage('PK interpolado entre referências locais.');return;}remaining-=d;}
+ setTargetMessage('Referências incompatíveis com a geometria.');
  }
  const access=useMemo(()=>{
   if(!selected||!data.road.length)return null;
@@ -117,6 +131,7 @@ export default function IPNavigator({gps,onGPS}){
    }
   }
  },[items,gps,selected]);
+ useEffect(()=>{if(!target||!mapRef.current)return;const map=mapRef.current;const marker=L.circleMarker(target,{radius:9,color:'#e78a18'}).addTo(map);map.setView(target,16);return()=>{marker.remove()};},[target]);
  const changeKind=k=>{setKind(k);setSelected(null)};
  return <section className="card" aria-label="Rodovia">
   <h2>Rodovia</h2>
@@ -138,10 +153,12 @@ export default function IPNavigator({gps,onGPS}){
   </div>
   <p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice.</p>
   
-  <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setSelected(null)}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+  <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setSelected(null);setTarget(null);setTargetMessage('')}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
   <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar nome, estrada, linha ou distrito"/>
-  <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>setSelected(x)}>{x.name} · {x.detail||x.line||x.municipality||''} · {x.sourceAttributes?.gestao||'Gestão não identificada'}</button>)}</div>
+  <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>{setSelected(x);setTarget(null);setTargetMessage('')}}>{x.name} · {x.detail||x.line||x.municipality||''} · {x.sourceAttributes?.gestao||'Gestão não identificada'}</button>)}</div>
   <div ref={mapEl} style={{height:380,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa vetorial offline de corredores ferroviários e pontos selecionados"/>
+  {selected?.points?.length>1&&<div><label>PK a localizar <input value={targetPK} onChange={e=>{setTargetPK(e.target.value);setTarget(null)}} placeholder="123,456"/></label><button onClick={locatePK}>Localizar PK</button><p>{targetMessage}</p></div>}
+  {target&&<div><p>{target.map(x=>x.toFixed(6)).join(', ')}</p><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+target.join(',')}>Google Maps — PK</a> · <a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+target.join(',')+'&navigate=yes'}>Waze — PK</a></div>}
   {selected?.points?.length>1&&<div className="actions"><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+selected.points[0].join(',')}>Google Maps — início do troço</a><a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+selected.points[0].join(',')+'&navigate=yes'}>Waze — início do troço</a></div>}
   {access&&<p>Estrada próxima do ponto selecionado: <b>{access.item.name}</b> ({Math.round(access.distance)} m). Acesso rodoviário não validado.</p>}
  </section>;
