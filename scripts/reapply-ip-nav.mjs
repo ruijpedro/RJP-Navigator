@@ -10,9 +10,9 @@ const must=(before,after,label)=>{
  s=s.replace(before,after);
 };
 // Keep the IP datasets bundled, but hide the experimental standalone screen.
-s=s.replace("import IPNavigator from './components/IPNavigator.jsx';\n","");
-s=s.replace("['ip','Cartografia IP'],","");
-s=s.replace("  {tab==='ip'&&<IPNavigator gps={gps} onGPS={obterGPS}/>}\n","");
+// Retain the dedicated road navigator import.
+s=s.replace("['ip','Cartografia IP'],","['ip','Rodovia'],");
+// Retain road navigator route.
 s=s.replace("{!['nacional','ip'].includes(tab)&&","{tab!=='nacional'&&");
 
 // Collapse legal sources without removing disclosures or links.
