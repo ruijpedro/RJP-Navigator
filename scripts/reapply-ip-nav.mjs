@@ -182,6 +182,10 @@ if(!sw.includes("'data/ip/rail.json'")){
  sw=sw.replace(old,old+",\n  'data/ip/rail.json', 'data/ip/road.json', 'data/ip/stations.json'");
 }
 sw=sw.replace('Promise.allSettled(required.map(url => cache.add(url)))','cache.addAll(required)');
+// Offline navigation must fall back on HTTP errors as well as network failures.
+sw=sw.replace("if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }\n      return response;", "if (!response.ok) throw new Error('Navigation unavailable');\n      const copy = response.clone(); event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));\n      return response;");
+sw=sw.replace("caches.match(request).then(cached => cached || fetch(request)", "caches.open(CACHE).then(cache => cache.match(request)).then(cached => cached || fetch(request)");
+sw=sw.replace("if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }", "if (response.ok) { const copy = response.clone(); event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy))); }");
 await writeFile(swPath,sw,'utf8');
 console.log('IP Navigator interface + offline cache preserved');
 
