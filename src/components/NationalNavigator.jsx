@@ -253,9 +253,9 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
  const routeStatus=calibration.ready?`Calibração estimada entre ${formatPK(calibration.span[0])} e ${formatPK(calibration.span[1])} — ${calibration.anchors.length} referências${calibration.verified?' verificadas':' (algumas por validar)'}`:calibration.reason;
  const linesWithAnchors=new Set([...Object.entries(anchors).filter(([,a])=>a.length>=2).map(([k])=>k),...Object.entries(pkReferences?.lines||{}).filter(([,a])=>a.length>=2).map(([key])=>key.split('|')[0])]).size;
  return <main className="national-view">
-  <section className="card national-lead"><div><h2>Rede Nacional</h2></div>
+  <details className="card national-lead"><summary>Estado da rede nacional</summary>
    <div className="national-stats"><span><b>{opts.length}</b> linhas no catálogo</span><span><b>{nationalKmLayer.calibrated}/{nationalKmLayer.segments}</b> troços com PK indicativos</span><span><b>{linesWithAnchors}</b> com ≥2 referências</span><span><b>{(network?.linhas||[]).reduce((n,l)=>n+(l.segmentos?.filter(s=>s.coords?.length>1).length||0),0)}</b> segmentos nacionais disponíveis</span></div>
-  </section>
+  </details>
   <p className="footnote national-pk-load"><strong>Referências quilométricas nacionais:</strong> {pkStatus||"A verificar…"}. Apenas referências compatíveis com o troço são utilizadas; os marcos OSM não são certificados.</p>
   <section className="national-layout">
    <div className="card national-side">
@@ -267,6 +267,11 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     
     <p><strong>Estado:</strong> {routeStatus}</p>
     
+    <div className="national-separator"><h3>PK nesta linha</h3>
+     <div className="inline-fields"><input aria-label="PK nacional" value={searchPK} onChange={e=>setSearchPK(e.target.value)} placeholder="Ex.: 115+350"/><button type="button" onClick={findPK}>Localizar PK</button></div>
+     
+    </div>
+    <details className="national-separator"><summary>Ferramentas da linha</summary>
     <button type="button" disabled={busy} onClick={fetchLineOSM}>{busy?'A consultar OSM...':'Procurar eixo OSM desta linha'}</button>
     <button type="button" disabled={milestoneBusy||!currentRoute} onClick={()=>fetchMilestones(false)}>{milestoneBusy?'A procurar marcos...':'Procurar marcos PK no OpenStreetMap'}</button>
     <label className="national-check national-km-toggle"><input type="checkbox" checked={showNationalKm} onChange={e=>setShowNationalKm(e.target.checked)}/> Mostrar quilómetros (PK) de toda a Rede Nacional</label>
@@ -275,11 +280,8 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     
     {calibration.ready&&<p className="footnote">Calibração: {diagnostics.quality}; {diagnostics.warnings} intervalos com alertas; maior distância entre âncoras: {Math.round(diagnostics.worstGapMeters||0)} m. Nenhum marco OSM é certificado automaticamente.</p>}
     <label className="file-action national-file">Importar eixo GeoJSON WGS84<input ref={geoInput} type="file" accept=".geojson,.json" onChange={e=>importRoute(e.target.files?.[0])}/></label>
-    <div className="national-separator"><h3>PK nesta linha</h3>
-     <div className="inline-fields"><input aria-label="PK nacional" value={searchPK} onChange={e=>setSearchPK(e.target.value)} placeholder="Ex.: 115+350"/><button type="button" onClick={findPK}>Localizar PK</button></div>
-     
-    </div>
     <div className="national-separator"><h3>Adicionar linha/ramal</h3><div className="inline-fields"><input aria-label="Nome nova linha" value={customName} onChange={e=>setCustomName(e.target.value)} placeholder="Designação ferroviária"/><button onClick={addCustom}>Adicionar</button></div></div>
+    </details>
    </div>
    <section className="card national-map-card"><h3>Mapa ferroviário de Portugal</h3>
     {gpsNear&&<div className="national-message"><strong>GPS: {gpsNear.line}</strong> · {gpsNear.pkLabel?'PK '+gpsNear.pkLabel+' (estimado)':'PK sem calibração'} · {gpsNear.offsetMeters} m até ao eixo. {gpsNear.calibrationStatus}</div>}
@@ -296,7 +298,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     </div>}
    </section>
   </section>
-  <section className="card national-data"><h2>Calibração PK/GPS</h2>
+  <details className="card national-data"><summary>Calibração PK/GPS e referências</summary>
    <div className="actions"><label className="file-action">Importar CSV de referências<input ref={csvInput} type="file" accept=".csv,.txt,text/csv" onChange={e=>importAnchors(e.target.files?.[0])}/></label><button onClick={exportCSV}>Exportar referências CSV</button><button onClick={exportJSON}>Backup nacional JSON</button><label className="file-action">Restaurar backup JSON<input ref={backupInput} type="file" accept=".json" onChange={e=>importBackup(e.target.files?.[0])}/></label></div>
    <code>linha;pk;latitude;longitude</code><pre className="national-csv">Linha do Oeste;21+191;38.7975269;-9.3131841{String.fromCharCode(10)}Linha do Oeste;191+191;40.0099762;-8.8131480</pre>
    <p className="footnote"><strong>Exemplo de formato, não dados certificados.</strong> Os extremos do Oeste vieram de imagens com sistema de coordenadas ainda por confirmar; não ficam automaticamente classificados como verificados.</p>
@@ -307,6 +309,6 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
    </div>
    <div className="table-scroll"><table><thead><tr><th>PK</th><th>Latitude</th><th>Longitude</th><th>Estado</th><th>Fonte</th></tr></thead><tbody>{[...lineAnchors].sort((a,b)=>a.pk-b.pk).map((a,i)=><tr key={i}><td>{formatPK(a.pk)}</td><td>{a.lat}</td><td>{a.lng}</td><td>{a.verified?'Confirmado':'Por validar'}</td><td>{a.source||'—'}</td></tr>)}{lineAnchors.length===0&&<tr><td colSpan="5">Nenhuma referência disponível nesta linha.</td></tr>}</tbody></table></div>
    <p className="footnote">Fontes: Infraestruturas de Portugal (RFN, estações e PK verificados), Direção-Geral do Território (CAOP) e OpenStreetMap/OpenRailwayMap. A V4.2 ainda não inclui um cadastro nacional oficial completo dos PK; não é apropriado usar estimativas como coordenadas de segurança operacional.</p>
-  </section>
+  </details>
  </main>;
 }
