@@ -122,7 +122,7 @@ if(backupStart>=0){const tail=s.slice(backupStart);const end=tail.indexOf('</mai
 s=s.replace(/,\['pn','(?:PN|Passagens de nível)'\]/g,'');
 s=s.replace(/<button onClick=\{\(\)=>changeTab\('pn'\)\}>[^<]*<\/button>/g,'');
 s=s.replace("{tab==='mapa'&&<section className=\"card map-card\">","{tab==='mapa'&&<section className=\"card map-card\"><div className=\"actions\"><button onClick={()=>changeTab('pn')}>Passagens de nível da Linha do Oeste (103)</button></div>");
-s=s.replace("{['locais','pn','km','mapa'].includes(tab)&&","{tab==='pn'&&<section className=\"card\"><div className=\"actions\"><button onClick={()=>changeTab('mapa')}>Voltar à Linha do Oeste</button></div><h2>Passagens de nível da Linha do Oeste</h2></section>}{['locais','pn','km','mapa'].includes(tab)&&");
+if(!s.includes("Voltar à Linha do Oeste"))s=s.replace("{['locais','pn','km','mapa'].includes(tab)&&","{tab==='pn'&&<section className=\"card\"><div className=\"actions\"><button onClick={()=>changeTab('mapa')}>Voltar à Linha do Oeste</button></div><h2>Passagens de nível da Linha do Oeste</h2></section>}{['locais','pn','km','mapa'].includes(tab)&&");
 
 
  // National quick search: hand off the selected line and PK to the calibrated national engine.
@@ -133,6 +133,12 @@ s=s.replace("{['locais','pn','km','mapa'].includes(tab)&&","{tab==='pn'&&<sectio
  s=s.replace('<NationalNavigator oesteRoute=', '<NationalNavigator quickRequest={quickRequest} oesteRoute=');
  }
 
+// Release candidate: clear stale national search on explicit navigation, preserve direct handoff.
+s=s.replace("function changeTab(next){setTab(next);","function changeTab(next){if(next!=='nacional')setQuickRequest(null);setTab(next);");
+s=s.replace("if(nearestGPS?.nearest){setNationalFocus","if(nearestGPS?.nearest){setQuickRequest(null);setNationalFocus");
+s=s.replace("{tab!=='nacional'&&<section className=\"quicksearch\">","{tab==='inicio'&&<section className=\"quicksearch\">");
+s=s.replace(/<button onClick=\{exportarJSON\}>Guardar cópia JSON<\/button>/g,'');
+s=s.replace("ⓘ Sobre a aplicação","ⓘ Fontes oficiais e informação legal");
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3!important}.leaflet-control-attribution a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:inherit!important;border:0!important;border-radius:0!important;font-size:inherit!important;font-weight:normal!important}
