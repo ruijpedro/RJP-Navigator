@@ -20,7 +20,7 @@ export default function IPNavigator({gps,onGPS}){
  const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
  const [targetPK,setTargetPK]=useState(''),[target,setTarget]=useState(null),[targetMessage,setTargetMessage]=useState('');
  const [pkInput,setPkInput]=useState(''),[calMessage,setCalMessage]=useState('');
- const mapEl=useRef(null),mapRef=useRef(null),layersRef=useRef(null);
+ const mapEl=useRef(null),mapRef=useRef(null),layersRef=useRef(null),overlayRef=useRef(null);
  useEffect(()=>{
   let active=true;
   Promise.allSettled([
@@ -39,7 +39,7 @@ export default function IPNavigator({gps,onGPS}){
   if(!mapEl.current)return;
   const map=L.map(mapEl.current,{preferCanvas:true,scrollWheelZoom:false}).setView([39.6,-8.2],7);
   const layers=L.layerGroup().addTo(map);
-  mapRef.current=map;layersRef.current=layers;
+  mapRef.current=map;layersRef.current=layers;overlayRef.current=L.layerGroup().addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   return()=>{map.remove();mapRef.current=null;layersRef.current=null};
  },[]);
@@ -119,6 +119,9 @@ export default function IPNavigator({gps,onGPS}){
   for(const segment of items){
    if(segment.points?.length>1)L.polyline(segment.points,{color:'#168369',weight:2,interactive:false}).addTo(group);
   }
+ },[items]);
+ useEffect(()=>{
+  const group=overlayRef.current,map=mapRef.current;if(!group||!map)return;group.clearLayers();
   if(gps&&Number.isFinite(+gps.lat)&&Number.isFinite(+gps.lng))
    L.circleMarker([+gps.lat,+gps.lng],{color:'#2563eb',radius:7,fillOpacity:1}).addTo(group);
   if(selected){
@@ -126,11 +129,11 @@ export default function IPNavigator({gps,onGPS}){
    const marker=p?.length>1?L.polyline(p,{color:'#e78a18',weight:5}).addTo(group):
     selected.point?L.circleMarker(selected.point,{color:'#e78a18',radius:9}).addTo(group):null;
    if(marker){
-    if(p?.length>1)map.fitBounds(marker.getBounds(),{padding:[18,18]});
-    else map.setView(selected.point,14);
+    // Selection zoom is handled separately, not on GPS refresh.
    }
   }
- },[items,gps,selected]);
+ },[gps,selected]);
+ useEffect(()=>{const map=mapRef.current;if(!map||!selected)return;if(selected.points?.length>1)map.fitBounds(L.latLngBounds(selected.points),{padding:[18,18]});else if(selected.point)map.setView(selected.point,14);},[selected]);
  useEffect(()=>{if(!target||!mapRef.current)return;const map=mapRef.current;const marker=L.circleMarker(target,{radius:9,color:'#e78a18'}).addTo(map);map.setView(target,16);return()=>{marker.remove()};},[target]);
  const changeKind=k=>{setKind(k);setSelected(null)};
  return <section className="card" aria-label="Rodovia">
