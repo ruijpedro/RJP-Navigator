@@ -15,6 +15,7 @@ const keys={rail:'Linha ferroviária',road:'Estrada',stations:'Estação/apeadei
 export default function IPNavigator({gps,onGPS}){
  const [data,setData]=useState({rail:[],road:[],stations:[]});
  const [status,setStatus]=useState('A carregar cartografia offline…');
+ const [management,setManagement]=useState('');
  const [kind,setKind]=useState('road'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
  const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
  const [pkInput,setPkInput]=useState(''),[calMessage,setCalMessage]=useState('');
@@ -41,9 +42,10 @@ export default function IPNavigator({gps,onGPS}){
   L.control.scale({imperial:false}).addTo(map);
   return()=>{map.remove();mapRef.current=null;layersRef.current=null};
  },[]);
- const items=data[kind]||[];
+ const managementOptions=useMemo(()=>[...new Set(data.road.map(x=>String(x.sourceAttributes?.gestao||'Não identificada').trim()||'Não identificada'))].sort(),[data.road]);
+ const items=useMemo(()=> (data[kind]||[]).filter(x=>!management||(String(x.sourceAttributes?.gestao||'Não identificada').trim()||'Não identificada')===management),[data,kind,management]);
  const hits=useMemo(()=>items.filter(x=>normalize([x.name,x.detail,x.line,x.municipality,x.district].join(' ')).includes(normalize(query))).slice(0,60),[items,query]);
- const near=useMemo(()=>gps?Object.fromEntries(Object.entries(data).map(([k,list])=>[k,nearest(gps,list)])):null,[gps,data]);
+ const near=useMemo(()=>gps?Object.fromEntries(Object.entries(data).map(([k,list])=>[k,nearest(gps,k==='road'?items:list)])):null,[gps,data,items]);
  const rail=near?.road?.item;
  const railKey=rail?JSON.stringify([rail.name,rail.detail,rail.points[0],rail.points.at(-1),rail.points.length]):null;
  const projection=useMemo(()=>{
@@ -100,7 +102,7 @@ export default function IPNavigator({gps,onGPS}){
   const group=layersRef.current,map=mapRef.current;
   if(!group||!map)return;
   group.clearLayers();
-  for(const segment of data.road){
+  for(const segment of items){
    if(segment.points?.length>1)L.polyline(segment.points,{color:'#168369',weight:2,interactive:false}).addTo(group);
   }
   if(gps&&Number.isFinite(+gps.lat)&&Number.isFinite(+gps.lng))
@@ -114,7 +116,7 @@ export default function IPNavigator({gps,onGPS}){
     else map.setView(selected.point,14);
    }
   }
- },[data,gps,selected]);
+ },[items,gps,selected]);
  const changeKind=k=>{setKind(k);setSelected(null)};
  return <section className="card" aria-label="Rodovia">
   <h2>Rodovia</h2>
@@ -136,8 +138,9 @@ export default function IPNavigator({gps,onGPS}){
   </div>
   <p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice.</p>
   
+  <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setSelected(null)}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
   <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar nome, estrada, linha ou distrito"/>
-  <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>setSelected(x)}>{x.name} · {x.detail||x.line||x.municipality||''}</button>)}</div>
+  <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>setSelected(x)}>{x.name} · {x.detail||x.line||x.municipality||''} · {x.sourceAttributes?.gestao||'Gestão não identificada'}</button>)}</div>
   <div ref={mapEl} style={{height:380,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa vetorial offline de corredores ferroviários e pontos selecionados"/>
   {selected?.points?.length>1&&<div className="actions"><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+selected.points[0].join(',')}>Google Maps — início do troço</a><a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+selected.points[0].join(',')+'&navigate=yes'}>Waze — início do troço</a></div>}
   {access&&<p>Estrada próxima do ponto selecionado: <b>{access.item.name}</b> ({Math.round(access.distance)} m). Acesso rodoviário não validado.</p>}
