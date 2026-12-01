@@ -165,8 +165,9 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
   attemptedMilestones.current.add(markerKey);
   fetchMilestones(true);
  },[lineId,segmentIndex,currentRoute,bundledMilestones.length]);
- useEffect(()=>{setSelectedPoint(null);setAdmin(null);setRoad(null);setAdminError('');setRoadError('');},[lineId]);
- const getArea=async p=>{setAdmin(null);setAdminError('');try{const area=await reverseAdministrative(p);setAdmin(area);}catch(e){setAdminError('Freguesia/concelho/distrito indisponíveis sem serviço de consulta: '+e.message);}};
+ const queryEpoch=useRef(0);
+ useEffect(()=>{queryEpoch.current++;setSelectedPoint(null);setAdmin(null);setRoad(null);setAdminError('');setRoadError('');setRoadBusy(false);return ()=>{queryEpoch.current++;};},[lineId,segmentIndex]);
+ const getArea=async p=>{const epoch=++queryEpoch.current;setRoadBusy(false);setAdmin(null);setAdminError('');try{const area=await reverseAdministrative(p);if(epoch===queryEpoch.current)setAdmin(area);}catch(e){if(epoch===queryEpoch.current)setAdminError('Freguesia/concelho/distrito indisponíveis sem serviço de consulta: '+e.message);}};
  const pick=React.useCallback((p)=>{
   const route=currentRoute,segs=currentSegments;
   const calibrationNow=calibration;
@@ -234,13 +235,13 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
   }catch(e){setNotice(`Não foi possível obter os marcos OSM: ${e.message}. Mantém-se a calibração anterior.`);}
   finally{setMilestoneBusy(false);}
  }
- function findPK(){const pk=parsePK(searchPK);if(pk==null){setNotice('Introduz o PK, por exemplo 115+350.');return;}
+ function findPK(){queryEpoch.current++;setSelectedPoint(null);setAdmin(null);setRoad(null);setRoadBusy(false);setAdminError('');setRoadError('');const pk=parsePK(searchPK);if(pk==null){setNotice('Introduz o PK, por exemplo 115+350.');return;}
   const result=pointForPK(pk,calibration);
   if(!result){setSelectedPoint(null);setAdmin(null);setRoad(null);setNotice(!calibration.ready?calibration.reason:`O PK ${formatPK(pk)} está fora do intervalo calibrado (${formatPK(calibration.span[0])} a ${formatPK(calibration.span[1])}). Não vamos extrapolar.`);return;}
   setSelectedPoint(result);setRoad(null);getArea(result);setNotice(`${line.nome}, PK ${formatPK(pk)}: ${result.status}.`);
  }
- async function findRoad(withGps=false){if(!validGPS(selectedPoint?.lat,selectedPoint?.lng))return;setRoadBusy(true);setRoadError('');setRoad(null);
-  try{const origin=withGps&&obterGPS?await obterGPS():null;const result=await findRoadAccess(selectedPoint,origin);setRoad(result.recommended);}catch(e){setRoadError(e.message);}finally{setRoadBusy(false);}
+ async function findRoad(withGps=false){if(!validGPS(selectedPoint?.lat,selectedPoint?.lng))return;const epoch=queryEpoch.current;setRoadBusy(true);setRoadError('');setRoad(null);
+  try{const origin=withGps&&obterGPS?await obterGPS():null;const result=await findRoadAccess(selectedPoint,origin);if(epoch===queryEpoch.current)setRoad(result.recommended);}catch(e){if(epoch===queryEpoch.current)setRoadError(e.message);}finally{if(epoch===queryEpoch.current)setRoadBusy(false);}
  }
  const exportJSON=()=>downloadText(JSON.stringify({version:'4.2.4',exportedAt:new Date().toISOString(),...store},null,2),'RJP_Navigator_RFN_Calibracao_Backup.json','application/json');
  const exportCSV=()=>{const items=Object.entries(anchors).flatMap(([id,refs])=>refs.map(a=>[names[id]||RAIL_LINES.find(x=>x.id===id)?.nome||id,formatPK(a.pk),a.lat,a.lng,a.verified?'Sim':'Não',a.source]));
