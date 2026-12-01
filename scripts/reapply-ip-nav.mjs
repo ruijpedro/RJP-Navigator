@@ -65,7 +65,7 @@ s=s.replace('Localizar um quilómetro','Pesquisar PK');
 s=s.replace(/<small>Introduz um PK ou toca no eixo ferroviário[^<]*<\/small>/g,'');
 s=s.replace(/<p>PK 21\+191 — 191\+191 · carregamento automático, sem importar ficheiros<\/p>/g,'');
 s=s.replace('RJP Navigator V4.5.0','RJP Navigator V4.9.0');
-s=s.replace("import './style.css';","import './style.css';\nimport './navigator-v49.css';");
+if(!s.includes("import './navigator-v49.css';"))s=s.replace("import './style.css';","import './style.css';\nimport './navigator-v49.css';");
 
  // V4.9.1: compact panels after compatibility repair.
  s=s.replace('Inventário ferroviário · atualização automática','Inventário ferroviário');
@@ -120,8 +120,8 @@ if(backupStart>=0){const tail=s.slice(backupStart);const end=tail.indexOf('</mai
 
 // Keep the Oeste PN inventory inside its own line section, not global navigation.
 s=s.replace(/,\['pn','(?:PN|Passagens de nível)'\]/g,'');
-s=s.replace(/<button onClick=\{\(\)=>changeTab\('pn'\)\}>[^<]*<\/button>/g,'');
-s=s.replace("{tab==='mapa'&&<section className=\"card map-card\">","{tab==='mapa'&&<section className=\"card map-card\"><div className=\"actions\"><button onClick={()=>changeTab('pn')}>Passagens de nível da Linha do Oeste (103)</button></div>");
+s=s.replace(/<button onClick=\{\(\)=>changeTab\('pn'\)\}>(?!Passagens de nível da Linha do Oeste)[^<]*<\/button>/g,'');
+if(!s.includes("Passagens de nível da Linha do Oeste (103)"))s=s.replace("{tab==='mapa'&&<section className=\"card map-card\">","{tab==='mapa'&&<section className=\"card map-card\"><div className=\"actions\"><button onClick={()=>changeTab('pn')}>Passagens de nível da Linha do Oeste (103)</button></div>");
 if(!s.includes("Voltar à Linha do Oeste"))s=s.replace("{['locais','pn','km','mapa'].includes(tab)&&","{tab==='pn'&&<section className=\"card\"><div className=\"actions\"><button onClick={()=>changeTab('mapa')}>Voltar à Linha do Oeste</button></div><h2>Passagens de nível da Linha do Oeste</h2></section>}{['locais','pn','km','mapa'].includes(tab)&&");
 
 
@@ -175,7 +175,7 @@ n=n.replace(/\{calibration\.ready&&<p className="footnote">Calibração:[\s\S]*?
 await writeFile(nationalPath,n,'utf8');
 
 let sw=await readFile(swPath,'utf8');
-sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v4-9-ip-experimental';`);
+sw=sw.replace(/const CACHE = 'rjp-navigator-webapp-[^']+';/,`const CACHE = 'rjp-navigator-webapp-v${version}';`);
 if(!sw.includes("'data/ip/rail.json'")){
  const old="'data/linha-oeste-preload.json', 'data/rede-ferroviaria-nacional.json'";
  if(!sw.includes(old))throw Error('IP reapply: service worker cache list not found');
