@@ -15,8 +15,8 @@ const keys={rail:'Linha ferroviária',road:'Estrada',stations:'Estação/apeadei
 export default function IPNavigator({gps,onGPS}){
  const [data,setData]=useState({rail:[],road:[],stations:[]});
  const [status,setStatus]=useState('A carregar cartografia offline…');
- const [kind,setKind]=useState('rail'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
- const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-pk-v1')||'{}')||{}}catch{return {}}});
+ const [kind,setKind]=useState('road'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
+ const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
  const [pkInput,setPkInput]=useState(''),[calMessage,setCalMessage]=useState('');
  const mapEl=useRef(null),mapRef=useRef(null),layersRef=useRef(null);
  useEffect(()=>{
@@ -44,7 +44,7 @@ export default function IPNavigator({gps,onGPS}){
  const items=data[kind]||[];
  const hits=useMemo(()=>items.filter(x=>normalize([x.name,x.detail,x.line,x.municipality,x.district].join(' ')).includes(normalize(query))).slice(0,60),[items,query]);
  const near=useMemo(()=>gps?Object.fromEntries(Object.entries(data).map(([k,list])=>[k,nearest(gps,list)])):null,[gps,data]);
- const rail=near?.rail?.item;
+ const rail=near?.road?.item;
  const railKey=rail?JSON.stringify([rail.name,rail.detail,rail.points[0],rail.points.at(-1),rail.points.length]):null;
  const projection=useMemo(()=>{
   if(!rail||!gps)return null;
@@ -53,7 +53,7 @@ export default function IPNavigator({gps,onGPS}){
   return projectCorridor(xy([+gps.lat,+gps.lng]),rail.points.map(xy));
  },[rail,gps]);
  const localAnchors=railKey?(anchors[railKey]||[]):[];
- const pk=pkStatus(near?.rail?.distance<=30?projection?.chainage:NaN,localAnchors);
+ const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
   const next={...anchors,[railKey]:list};
   try{localStorage.setItem('rjp-ip-pk-v1',JSON.stringify(next));setAnchors(next);setCalMessage('Calibração guardada neste dispositivo.')}catch{setCalMessage('Não foi possível guardar a calibração.')}
@@ -68,7 +68,7 @@ export default function IPNavigator({gps,onGPS}){
    if(file.size>2000000)throw Error('Ficheiro demasiado grande');
    const payload=JSON.parse(await file.text());
    if(payload.schema!==1||!payload.anchors||typeof payload.anchors!=='object'||Array.isArray(payload.anchors))throw Error('Formato inválido');
-   const validKeys=new Set(data.rail.map(r=>JSON.stringify([r.name,r.detail,r.points[0],r.points.at(-1),r.points.length])));
+   const validKeys=new Set(data.road.map(r=>JSON.stringify([r.name,r.detail,r.points[0],r.points.at(-1),r.points.length])));
    const next={...anchors};let count=0;
    for(const [key,list] of Object.entries(payload.anchors)){
     if(!validKeys.has(key)||!Array.isArray(list)||list.length>10000)throw Error('Corredor incompatível ou lista inválida');
@@ -84,7 +84,7 @@ export default function IPNavigator({gps,onGPS}){
  }
  function addAnchor(){
   const value=Number(pkInput.replace(',','.'))*1000;
-  if(!railKey||!projection||near.rail.distance>30||!pkInput.trim()||!Number.isFinite(value)||value<0){setCalMessage('Introduza um PK válido em km e aproxime-se a menos de 30 m do corredor.');return;}
+  if(!railKey||!projection||near.road.distance>30||!pkInput.trim()||!Number.isFinite(value)||value<0){setCalMessage('Introduza um PK válido em km e aproxime-se a menos de 30 m do corredor.');return;}
   if(localAnchors.some(a=>Math.abs(a.chainage-projection.chainage)<5)){setCalMessage('Já existe um ponto de calibração a menos de 5 m.');return;}
   const next=[...localAnchors,{chainage:projection.chainage,pk:value}].sort((a,b)=>a.chainage-b.chainage);
   const deltas=next.slice(1).map((a,i)=>a.pk-next[i].pk);
@@ -100,7 +100,7 @@ export default function IPNavigator({gps,onGPS}){
   const group=layersRef.current,map=mapRef.current;
   if(!group||!map)return;
   group.clearLayers();
-  for(const segment of data.rail){
+  for(const segment of data.road){
    if(segment.points?.length>1)L.polyline(segment.points,{color:'#168369',weight:2,interactive:false}).addTo(group);
   }
   if(gps&&Number.isFinite(+gps.lat)&&Number.isFinite(+gps.lng))
@@ -116,8 +116,8 @@ export default function IPNavigator({gps,onGPS}){
   }
  },[data,gps,selected]);
  const changeKind=k=>{setKind(k);setSelected(null)};
- return <section className="card" aria-label="Cartografia IP">
-  <h2>Cartografia IP</h2>
+ return <section className="card" aria-label="Rodovia">
+  <h2>Rodovia</h2>
   <p>{status}. Base geográfica sem necessidade de mosaicos online.</p>
   <p><b>{data.rail.length}</b> segmentos ferroviários · <b>{data.road.length}</b> troços rodoviários · <b>{data.stations.length}</b> estações e apeadeiros</p>
   <button type="button" onClick={onGPS}>Atualizar GPS</button>
@@ -129,18 +129,17 @@ export default function IPNavigator({gps,onGPS}){
    <label>PK conhecido (km) <input inputMode="decimal" value={pkInput} onChange={e=>setPkInput(e.target.value)} placeholder="Ex.: 123,456"/></label>
    <button type="button" disabled={!railKey} onClick={addAnchor}>Guardar ponto GPS + PK</button>
    <button type="button" onClick={exportCalibration}>Exportar calibrações JSON</button>
-   <label>Importar calibrações <input type="file" accept=".json,application/json" disabled={!data.rail.length} onChange={importCalibration}/></label>
+   <label>Importar calibrações <input type="file" accept=".json,application/json" disabled={!data.road.length} onChange={importCalibration}/></label>
    <p>{calMessage}</p>
    {localAnchors.map((a,i)=><p key={a.chainage}>PK {(a.pk/1000).toFixed(3)} <button type="button" onClick={()=>saveAnchors(localAnchors.filter((_,j)=>i!==j))}>Remover</button></p>)}
-   <small>São necessários dois pontos no mesmo corredor. Confirme a linha e o PK no terreno. Calibração local, não certificada; não utilizar como referência de segurança ferroviária.</small>
+   <small>São necessários dois pontos no mesmo corredor. Confirme a linha e o PK no terreno. Calibração local, não certificada; não utilizar como referência de segurança operacional.</small>
   </div>
   <p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice.</p>
-  <label>Categoria <select value={kind} onChange={e=>changeKind(e.target.value)}>
-   <option value="rail">Ferrovia</option><option value="road">Rodovia</option><option value="stations">Estações e apeadeiros</option>
-  </select></label>
+  
   <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar nome, estrada, linha ou distrito"/>
   <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>setSelected(x)}>{x.name} · {x.detail||x.line||x.municipality||''}</button>)}</div>
   <div ref={mapEl} style={{height:380,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa vetorial offline de corredores ferroviários e pontos selecionados"/>
+  {selected?.points?.length>1&&<div className="actions"><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+selected.points[0].join(',')}>Google Maps — início do troço</a><a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+selected.points[0].join(',')+'&navigate=yes'}>Waze — início do troço</a></div>}
   {access&&<p>Estrada próxima do ponto selecionado: <b>{access.item.name}</b> ({Math.round(access.distance)} m). Acesso rodoviário não validado.</p>}
  </section>;
 }
