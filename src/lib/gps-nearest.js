@@ -107,3 +107,31 @@ export function closestRailwayGPS(point,network,{presets={},customAnchors={},ref
  const near={line:winner.line,segmentIndex:winner.segmentIndex,lat:winner.lat,lng:winner.lng,offsetMeters:Math.round(winner.distance),source:winner.source,pk:pkInfo?.pk??null,pkLabel:pkInfo?.pkLabel??null,calibrationStatus:pkInfo?.calibrationStatus||'PK indisponível: faltam referências quilométricas',referenceGapMeters:pkInfo?.referenceGapMeters??null};
  return {nearest:near,alternatives,ambiguous:alternatives.length>0,accuracyMeters:Number.isFinite(accuracy)?Math.round(accuracy):null,gpsQuality:Number.isFinite(accuracy)&&accuracy>DEFAULT_MAX_GPS_ERROR?'GPS com precisão reduzida':'GPS disponível',farFromRail:winner.distance>2000};
 }
+
+// Inverse linear referencing on a calibrated corridor. Never extrapolate.
+export function pointFromPK(pkValue,coords,anchors){
+ const pk=parsePK(pkValue),refs=anchorPositions(coords,anchors);
+ if(pk==null||refs.length<2)return null;
+ for(let i=1;i<refs.length;i++){
+  const a=refs[i-1],b=refs[i];
+  if(pk<Math.min(a.pk,b.pk)||pk>Math.max(a.pk,b.pk))continue;
+  const along=a.along+(b.along-a.along)*(pk-a.pk)/(b.pk-a.pk);
+  let d=0;
+  for(let j=1;j<coords.length;j++){
+   const x=coords[j-1],y=coords[j],len=metersBetween(x,y);
+   if(len>0&&along<=d+len+1e-6){
+    const t=Math.max(0,Math.min(1,(along-d)/len));
+    return {pk,lat:x[0]+t*(y[0]-x[0]),lng:x[1]+t*(y[1]-x[1]),status:'estimated',referenceGapMeters:Math.abs(b.pk-a.pk),source:'corridor-interpolation'};
+   }
+   d+=len;
+  }
+ }
+ return null;
+}
+export function locateAssetsByPK(assets,coords,anchors){
+ return assets.map(asset=>{
+  if(asset.lat!==''&&asset.lng!==''&&asset.lat!=null&&asset.lng!=null&&validGPS(asset.lat,asset.lng))return {...asset,locationStatus:'existing'};
+  const p=pointFromPK(asset.pk??asset.km,coords,anchors);
+  return p?{...asset,lat:p.lat,lng:p.lng,locationStatus:'estimated',referenceGapMeters:p.referenceGapMeters}: {...asset,locationStatus:'unavailable'};
+ });
+}
