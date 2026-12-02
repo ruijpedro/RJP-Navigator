@@ -18,3 +18,7 @@ test('support decreasing chainage',()=>{
  const p=pointFromPK('11+000',coords,[{pk:12000,position:'start'},{pk:10000,position:'end'}]);
  assert.ok(p);assert.ok(Math.abs(p.lat-39.01)<1e-8);
 });
+
+import {validGPS,deriveAssetLocation,metersBetween} from '../src/lib/rail.js';
+test('missing coordinates are not GPS fixes',()=>{assert.equal(validGPS(null,null),false);assert.equal(validGPS('', ''),false);});
+test('asset inventory exposes interpolation interval',()=>{const route={coords,length:metersBetween(coords[0],coords[2])};const a=deriveAssetLocation({key:'a',pk:'100+000',lat:null,lng:null},{},{},route);assert.equal(a.gpsStatus,'Estimado pelo traçado');assert.equal(a.referenceGapMeters,170000);});
