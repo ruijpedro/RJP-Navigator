@@ -1,3 +1,4 @@
+import {mergeControlPoints} from './lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
@@ -145,7 +146,7 @@ function App(){
   };
   start();return()=>{active=false;if(watchId!=null){if(geolocation)geolocation.clearWatch({id:watchId}).catch(()=>{});else navigator.geolocation.clearWatch(watchId);}};
  },[gpsTracking]);
- const nearestGPS=useMemo(()=>gps&&nationalNetwork?closestRailwayGPS(gps,nationalNetwork,{presets:NATIONAL_PRESETS,referenceSets:nationalPKRefs.lines,customAnchors:(()=>{try{return JSON.parse(localStorage.getItem('rjp_nav_nacional_v4')||'{}').anchors||{};}catch{return {};}})()}):null,[gps?.lat,gps?.lng,gps?.acc,nationalNetwork,nationalPKRefs]);
+ const nearestGPS=useMemo(()=>gps&&nationalNetwork?closestRailwayGPS(gps,nationalNetwork,{presets:NATIONAL_PRESETS,referenceSets:nationalPKRefs.lines,customAnchors:mergeControlPoints((()=>{try{return JSON.parse(localStorage.getItem('rjp_nav_nacional_v4')||'{}').anchors||{};}catch{return {};}})())}):null,[gps?.lat,gps?.lng,gps?.acc,nationalNetwork,nationalPKRefs]);
  // Reutiliza o serviço administrativo já usado ao tocar no mapa, mas só quando
  // o GPS muda de zona (não em cada atualização de watchPosition).
  const [gpsArea,setGpsArea]=useState(null),[gpsAreaLoading,setGpsAreaLoading]=useState(false),[gpsAreaError,setGpsAreaError]=useState('');
