@@ -1,3 +1,4 @@
+import {buildRoadAnchors} from '../lib/road-controls.mjs';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
 import {nearest,normalize,projectCorridor,pkStatus} from '../lib/ipSpatial.mjs';
@@ -55,7 +56,9 @@ export default function IPNavigator({gps,onGPS}){
   const xy=([lat,lng])=>[lng*sx,lat*sy];
   return projectCorridor(xy([+gps.lat,+gps.lng]),rail.points.map(xy));
  },[rail,gps]);
- const localAnchors=railKey?(anchors[railKey]||[]):[];
+ const bundledAnchors=useMemo(()=>buildRoadAnchors(data.road),[data.road]);
+ const effectiveAnchors=useMemo(()=>({...bundledAnchors,...anchors}),[bundledAnchors,anchors]);
+ const localAnchors=railKey?(effectiveAnchors[railKey]||[]):[];
  const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
   const next={...anchors,[railKey]:list};
@@ -99,7 +102,7 @@ export default function IPNavigator({gps,onGPS}){
  const raw=targetPK.trim().replace('+',',').replace(',','.');
  if(!/^\d+(?:\.\d{1,3})?$/.test(raw)||!selected){setTargetMessage('Selecione um troço e introduza um PK válido.');return;}
  const key=JSON.stringify([selected.name,selected.detail,selected.points[0],selected.points.at(-1),selected.points.length]);
- const value=Number(raw)*1000, list=anchors[key]||[];
+ const value=Number(raw)*1000, list=effectiveAnchors[key]||[];
  const pair=list.slice(1).map((b,i)=>[list[i],b]).find(([a,b])=>a.pk!==b.pk&&value>=Math.min(a.pk,b.pk)&&value<=Math.max(a.pk,b.pk));
  if(!pair){setTargetMessage('PK sem referências suficientes neste troço. Não é possível localizar com segurança.');return;}
  const [a,b]=pair;let remaining=a.chainage+(b.chainage-a.chainage)*(value-a.pk)/(b.pk-a.pk);
@@ -143,9 +146,9 @@ export default function IPNavigator({gps,onGPS}){
   <button type="button" onClick={onGPS}>Atualizar GPS</button>
   {near&&Object.entries(near).map(([k,x])=>x&&<p key={k}><b>{keys[k]} mais próxima:</b> {x.item.name} · {Math.round(x.distance)} m</p>)}
   <div className="card">
-   <h3>Calibração local de PK</h3>
+   <h3>Calibração de PK</h3><small>{Object.keys(bundledAnchors).length} troços com referências integradas compatíveis.</small>
    <p>Corredor GPS: {rail?.name||'Indisponível'} {rail?.detail||''}</p>
-   <p><b>{pk.status==='calibrated'?'PK calibrado localmente: '+(pk.pk/1000).toFixed(3):'PK indisponível'}</b></p>
+   <p><b>{pk.status==='calibrated'?'PK estimado entre referências: '+(pk.pk/1000).toFixed(3):'PK indisponível'}</b></p>
    <label>PK conhecido (km) <input inputMode="decimal" value={pkInput} onChange={e=>setPkInput(e.target.value)} placeholder="Ex.: 123,456"/></label>
    <button type="button" disabled={!railKey} onClick={addAnchor}>Guardar ponto GPS + PK</button>
    <button type="button" onClick={exportCalibration}>Exportar calibrações JSON</button>
