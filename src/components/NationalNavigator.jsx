@@ -1,3 +1,4 @@
+import {mergeControlPoints} from '../lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
 import {fetchOverpass} from '../lib/osm.js';
@@ -18,7 +19,7 @@ const CACHE='rjp_nav_nacional_v4';
 const load=()=>{
  let data={};try{data=JSON.parse(localStorage.getItem(CACHE)||'{}');}catch{}
  const defaults=limites.responsibility_segment.points.map(p=>({lineId:'oeste',pk:p.pk_m,lat:p.wgs84.latitude,lng:p.wgs84.longitude,verified:false,source:'Limite do utilizador — EPSG:3763 assumido; CRS por confirmar'}));
- return {...data,anchors:{oeste:defaults,...(data.anchors||{})}};
+ return {...data,anchors:mergeControlPoints({...(data.anchors||{})})};
 };
 const save=(s)=>{try{localStorage.setItem(CACHE,JSON.stringify(s));return true;}catch{return false;}};
 const coord=p=>`${Number(p.lat).toFixed(7)}, ${Number(p.lng).toFixed(7)}`;
