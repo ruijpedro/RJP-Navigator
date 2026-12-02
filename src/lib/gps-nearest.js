@@ -135,3 +135,19 @@ export function locateAssetsByPK(assets,coords,anchors){
   return p?{...asset,lat:p.lat,lng:p.lng,locationStatus:'estimated',referenceGapMeters:p.referenceGapMeters}: {...asset,locationStatus:'unavailable'};
  });
 }
+
+// Audit imported control points without publishing their coordinates.
+export function auditCorridorCalibration(coords,anchors){
+ const points=(anchors||[]).map(a=>{
+  const pk=parsePK(a.pk);
+  const p=projectToRail(a,coords);
+  return {pk,along:p?.along??null,offsetMeters:p?.distance??null,accepted:pk!=null&&!!p&&p.distance<=MAX_SNAP_ANCHOR};
+ });
+ const accepted=points.filter(p=>p.accepted).sort((a,b)=>a.along-b.along);
+ const intervals=accepted.slice(1).map((b,i)=>{
+  const a=accepted[i],gap=Math.abs(b.pk-a.pk),length=b.along-a.along;
+  return {fromPK:a.pk,toPK:b.pk,gapMeters:gap,geometryMeters:length,ratio:gap?length/gap:null,valid:gap>0&&length>=3&&length/gap>=0.55&&length/gap<=1.6};
+ });
+ const refs=anchorPositions(coords,anchors);
+ return {points,intervals,calibrated:refs.length>=2,referenceCount:refs.length,coveredPKMeters:refs.length>=2?Math.abs(refs.at(-1).pk-refs[0].pk):0};
+}
