@@ -77,6 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           KEYSTORE_B64: ${{ secrets.RJP_PLAY_UPLOAD_KEYSTORE_B64 }}
+          ENCRYPTED_KEYSTORE_B64: ${{ secrets.RJP_PLAY_ENCRYPTED_KEYSTORE_B64 }}
           BACKUP_PASSWORD: ${{ secrets.RJP_PLAY_BACKUP_PASSWORD }}
           RJP_PLAY_STORE_PASSWORD: ${{ secrets.RJP_PLAY_STORE_PASSWORD }}
           RJP_PLAY_KEY_PASSWORD: ${{ secrets.RJP_PLAY_KEY_PASSWORD }}
@@ -92,8 +93,8 @@ jobs:
             printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/rjp-upload-key.jks
           else
             if [[ -z "${BACKUP_PASSWORD:-}" ]]; then echo "::error::Falta RJP_PLAY_BACKUP_PASSWORD"; exit 1; fi
-            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/14549072877/zip" > "$RUNNER_TEMP/backup.zip"
-            unzip -p "$RUNNER_TEMP/backup.zip" rjp-auto-upload.jks.enc > "$RUNNER_TEMP/backup.enc"
+            if [[ -z "${ENCRYPTED_KEYSTORE_B64:-}" ]]; then echo "::error::Falta RJP_PLAY_ENCRYPTED_KEYSTORE_B64"; exit 1; fi
+            printf '%s' "$ENCRYPTED_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/backup.enc"
             test -s "$RUNNER_TEMP/backup.enc"
             openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
               -in "$RUNNER_TEMP/backup.enc" \
@@ -102,7 +103,7 @@ jobs:
             rm -f "$RUNNER_TEMP/backup.zip" "$RUNNER_TEMP/backup.enc"
           fi
           chmod 600 android/app/rjp-upload-key.jks
-          keytool -list -keystore android/app/rjp-upload-key.jks -storepass:env RJP_PLAY_STORE_PASSWORD >/dev/null
+          keytool -list -alias rjpauto -keystore android/app/rjp-upload-key.jks -storepass:env RJP_PLAY_STORE_PASSWORD >/dev/null
           echo "RJP_PLAY_KEYSTORE_PATH=$GITHUB_WORKSPACE/android/app/rjp-upload-key.jks" >> "$GITHUB_ENV"
           echo "Chave de upload original recuperada e validada."
       - name: Configurar package, icone e assinatura Play
