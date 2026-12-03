@@ -1,6 +1,9 @@
 package pt.rjp.navigator;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.net.Uri;
@@ -84,14 +87,36 @@ public final class RjpCarAppService extends CarAppService {
     }
 
     private static final class AccessScreen extends Screen {
-        AccessScreen(@NonNull CarContext context) { super(context); }
+        private final SharedPreferences preferences;
+        private List<Access> cached = new ArrayList<>();
+        private final SharedPreferences.OnSharedPreferenceChangeListener listener =
+                (prefs, key) -> {
+                    if ("items".equals(key)) {
+                        cached = readConfirmed(getCarContext());
+                        invalidate();
+                    }
+                };
+        AccessScreen(@NonNull CarContext context) {
+            super(context);
+            preferences = context.getSharedPreferences("rjp_car_accesses", Context.MODE_PRIVATE);
+            cached = readConfirmed(context);
+            getLifecycle().addObserver(new DefaultLifecycleObserver() {
+                @Override public void onStart(@NonNull LifecycleOwner owner) {
+                    preferences.registerOnSharedPreferenceChangeListener(listener);
+                    cached = readConfirmed(getCarContext());
+                    invalidate();
+                }
+                @Override public void onStop(@NonNull LifecycleOwner owner) {
+                    preferences.unregisterOnSharedPreferenceChangeListener(listener);
+                }
+            });
+        }
         @NonNull @Override
         public Template onGetTemplate() {
-            List<Access> data = readConfirmed(getCarContext());
+            List<Access> data = cached;
             if (data.isEmpty()) {
                 return new MessageTemplate.Builder(
-                    "Sem acessos guardados. No telemóvel, abre o RJP Navigator Auto, " +
-                    "escolhe o PK e confirma o acesso rodoviário."
+                    "Ainda não existem acessos rodoviários confirmados. Os acessos guardados ficam disponíveis offline."
                 ).setHeader(new Header.Builder()
                         .setTitle("RJP Navigator Auto")
                         .setStartHeaderAction(Action.APP_ICON).build()).build();
