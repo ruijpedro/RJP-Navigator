@@ -1,3 +1,4 @@
+import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {buildRoadAnchors} from '../lib/road-controls.mjs';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -59,6 +60,7 @@ export default function IPNavigator({gps,onGPS}){
  const bundledAnchors=useMemo(()=>buildRoadAnchors(data.road),[data.road]);
  const effectiveAnchors=useMemo(()=>({...bundledAnchors,...anchors}),[bundledAnchors,anchors]);
  const localAnchors=railKey?(effectiveAnchors[railKey]||[]):[];
+ const pkAudit=diagnoseIterations(localAnchors);
  const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
   const next={...anchors,[railKey]:list};
@@ -153,7 +155,7 @@ export default function IPNavigator({gps,onGPS}){
    <button type="button" disabled={!railKey} onClick={addAnchor}>Guardar ponto GPS + PK</button>
    <button type="button" onClick={exportCalibration}>Exportar calibrações JSON</button>
    <label>Importar calibrações <input type="file" accept=".json,application/json" disabled={!data.road.length} onChange={importCalibration}/></label>
-   <p>{calMessage}</p>
+   <p>{calMessage}</p><small>Controlo cruzado: {pkAudit.baseline.checks.length} pontos; erro máximo {pkAudit.baseline.maxError===null?"não validado":Math.round(pkAudit.baseline.maxError)+" m"}.</small>
    {localAnchors.map((a,i)=><p key={a.chainage}>PK {(a.pk/1000).toFixed(3)} <button type="button" onClick={()=>saveAnchors(localAnchors.filter((_,j)=>i!==j))}>Remover</button></p>)}
    <small>São necessários dois pontos no mesmo corredor. Confirme a linha e o PK no terreno. Calibração local, não certificada; não utilizar como referência de segurança operacional.</small>
   </div>
