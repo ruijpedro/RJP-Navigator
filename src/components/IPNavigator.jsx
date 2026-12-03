@@ -1,3 +1,4 @@
+import {searchRoadPK} from '../lib/road-pk-search.mjs';
 import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {buildRoadAnchors} from '../lib/road-controls.mjs';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
@@ -22,6 +23,7 @@ export default function IPNavigator({gps,onGPS}){
  const [management,setManagement]=useState('IP');
  const [kind,setKind]=useState('road'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
  const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
+ const [roadGroup,setRoadGroup]=useState([]);
  const [targetPK,setTargetPK]=useState(''),[target,setTarget]=useState(null),[targetMessage,setTargetMessage]=useState('');
  const [pkInput,setPkInput]=useState(''),[calMessage,setCalMessage]=useState('');
  const mapEl=useRef(null),mapRef=useRef(null),layersRef=useRef(null),overlayRef=useRef(null);
@@ -64,7 +66,6 @@ export default function IPNavigator({gps,onGPS}){
  const bundledAnchors=useMemo(()=>buildRoadAnchors(data.road),[data.road]);
  const effectiveAnchors=useMemo(()=>({...bundledAnchors,...anchors}),[bundledAnchors,anchors]);
  const localAnchors=railKey?(effectiveAnchors[railKey]||[]):[];
- const pkAudit=diagnoseIterations(localAnchors);
  const roadAudit=useMemo(()=>diagnoseIterations(localAnchors),[localAnchors]);
  const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
@@ -106,16 +107,9 @@ export default function IPNavigator({gps,onGPS}){
  }
  function locatePK(){
  setTarget(null);setTargetMessage('');
- const raw=targetPK.trim().replace('+',',').replace(',','.');
- if(!/^\d+(?:\.\d{1,3})?$/.test(raw)||!selected){setTargetMessage('Selecione um troço e introduza um PK válido.');return;}
- const key=JSON.stringify([selected.name,selected.detail,selected.points[0],selected.points.at(-1),selected.points.length]);
- const value=Number(raw)*1000, list=effectiveAnchors[key]||[];
- const pair=list.slice(1).map((b,i)=>[list[i],b]).find(([a,b])=>a.pk!==b.pk&&value>=Math.min(a.pk,b.pk)&&value<=Math.max(a.pk,b.pk));
- if(!pair){setTargetMessage('PK sem referências suficientes neste troço. Não é possível localizar com segurança.');return;}
- const [a,b]=pair;let remaining=a.chainage+(b.chainage-a.chainage)*(value-a.pk)/(b.pk-a.pk);
- const sy=111195,sx=sy*Math.cos(39.5*Math.PI/180);
- for(let i=1;i<selected.points.length;i++){const p=selected.points[i-1],q=selected.points[i],d=Math.hypot((q[0]-p[0])*sy,(q[1]-p[1])*sx);if(d>0&&remaining>=0&&remaining<=d){const t=remaining/d;setTarget([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);setTargetMessage('PK interpolado entre referências locais.');return;}remaining-=d;}
- setTargetMessage('Referências incompatíveis com a geometria.');
+ const result=searchRoadPK(roadGroup,effectiveAnchors,targetPK);
+ if(result.status!=='found'){setTargetMessage(result.status==='invalid'?'Introduza um PK válido.':result.status==='ambiguous'?'PK ambíguo: existem vários troços calibrados compatíveis.':'PK sem referências suficientes na estrada selecionada.');return;}
+ const match=result.matches[0];setSelected(match.segment);setTarget(match.point);setTargetMessage('PK estimado entre referências locais.');
  }
  const access=useMemo(()=>{
   if(!selected||!data.road.length)return null;
@@ -154,15 +148,15 @@ export default function IPNavigator({gps,onGPS}){
    <button type="button" disabled={!railKey} onClick={addAnchor}>Guardar ponto GPS + PK</button>
    <button type="button" onClick={exportCalibration}>Exportar calibrações JSON</button>
    <label>Importar calibrações <input type="file" accept=".json,application/json" disabled={!data.road.length} onChange={importCalibration}/></label>
-   <p>{calMessage}</p><small>Controlo cruzado: {pkAudit.baseline.checks.length} pontos; erro máximo {pkAudit.baseline.maxError===null?"não validado":Math.round(pkAudit.baseline.maxError)+" m"}.</small>
+   <p>{calMessage}</p>
    {localAnchors.map((a,i)=><p key={a.chainage}>PK {(a.pk/1000).toFixed(3)} <button type="button" onClick={()=>saveAnchors(localAnchors.filter((_,j)=>i!==j))}>Remover</button></p>)}
    <small>São necessários dois pontos no mesmo corredor. Confirme a linha e o PK no terreno. Calibração local, não certificada; não utilizar como referência de segurança operacional.</small>
   </details>
   <details><summary>Informação e precisão</summary><p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice. Mapa de fundo © OpenStreetMap; corredores disponíveis offline.</p></details>
   
-  <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setSelected(null);setTarget(null);setTargetMessage('')}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-  <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar estrada (EN109, A1, IC2…)"/>
-  {hits.length>0&&<div className="road-results" style={{maxHeight:130,overflowY:'auto'}}>{hits.map(([name,segments])=><button type="button" key={name} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>{const x=segments.find(v=>effectiveAnchors[JSON.stringify([v.name,v.detail,v.points[0],v.points.at(-1),v.points.length])]?.length>=2)|| (gps?nearest(gps,segments)?.item:null)||segments[0];setSelected(x);setTarget(null);setTargetMessage('');setQuery('');}}>{name} · {segments.length} troços</button>)}</div>}
+  <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setRoadGroup([]);setSelected(null);setTarget(null);setTargetMessage('')}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+  <input value={query} onChange={e=>{setQuery(e.target.value);setRoadGroup([]);setSelected(null);setTarget(null);setTargetMessage('')}} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar estrada (EN109, A1, IC2…)"/>
+  {hits.length>0&&<div className="road-results" style={{maxHeight:130,overflowY:'auto'}}>{hits.map(([name,segments])=><button type="button" key={name} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>{const x=segments.find(v=>effectiveAnchors[JSON.stringify([v.name,v.detail,v.points[0],v.points.at(-1),v.points.length])]?.length>=2)|| (gps?nearest(gps,segments)?.item:null)||segments[0];setRoadGroup(segments);setSelected(x);setTarget(null);setTargetMessage('');setQuery('');}}>{name} · {segments.length} troços</button>)}</div>}
   <div ref={mapEl} style={{height:'min(62vh,560px)',minHeight:320,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa rodoviário com corredores offline e fundo OpenStreetMap"/>
   {selected?.points?.length>1&&<div><label>PK a localizar <input value={targetPK} onChange={e=>{setTargetPK(e.target.value);setTarget(null)}} placeholder="123,456"/></label><button onClick={locatePK}>Localizar PK</button><p>{targetMessage}</p></div>}
   {target&&<div><p>{target.map(x=>x.toFixed(6)).join(', ')}</p><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+target.join(',')}>Google Maps — PK</a> · <a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+target.join(',')+'&navigate=yes'}>Waze — PK</a></div>}
