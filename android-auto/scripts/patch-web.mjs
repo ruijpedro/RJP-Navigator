@@ -1,28 +1,22 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const path='src/NationalNavigator.jsx';
+const path='src/main.jsx';
 let s=readFileSync(path,'utf8');
-if(s.includes('RJP_CAR_AUTO_BRIDGE_V1')){console.log('Bridge web já integrada');process.exit(0);}
-const marker="const [accesses,setAccesses]=useState(()=>load(LS_ROADS,{}));";
-assert(s.includes(marker),'A versão do NationalNavigator mudou: verificação manual necessária.');
+if(s.includes('RJP_CAR_AUTO_BRIDGE_V2'))process.exit(0);
+const marker=' function guardarAcessoPK(){';
+assert(s.includes(marker)&&s.includes('[accessos,setAccessos]'),'Estado de acessos não encontrado');
 s="import {Capacitor,registerPlugin} from '@capacitor/core';\n"+s;
 const effect=`
- // RJP_CAR_AUTO_BRIDGE_V1 — partilha apenas acessos CONFIRMADOS com o ecrã do carro.
+ // RJP_CAR_AUTO_BRIDGE_V2 — only explicitly confirmed PK accesses.
  useEffect(()=>{
-   if(Capacitor.getPlatform()!=='android')return;
-   const items=Object.entries(accesses).map(([compoundKey,access])=>{
-     const cut=compoundKey.lastIndexOf('|');
-     if(cut<0||!access||!Number.isFinite(Number(access.lat))||!Number.isFinite(Number(access.lng)))return null;
-     const pkNum=Number(compoundKey.slice(cut+1));
-     if(!Number.isFinite(pkNum))return null;
-     const region=compoundKey.slice(0,cut);
-     return {linha:region.replace(/[/#:]\\d+$/,''),pk:formatPK(pkNum),
-       lat:Number(access.lat),lng:Number(access.lng),name:String(access.name||'Acesso rodoviário'),confirmed:access.note==='Acesso confirmado pelo utilizador'};
-   }).filter(Boolean);
-   // Falhas do bridge não impedem o Navigator normal de funcionar.
-   Promise.resolve(registerPlugin('RjpCarBridge').setAccesses({accesses:items})).catch(()=>{});
- },[accesses]);
+  if(Capacitor.getPlatform()!=='android')return;
+  const items=Object.entries(accessos||{}).flatMap(([key,a])=>{
+   if(!/^pk-\\d+$/.test(key)||!a?.confirmadoEm||a.lat==null||a.lng==null||!validGPS(a.lat,a.lng))return [];
+   return [{linha:'Linha do Oeste',pk:formatPK(Number(key.slice(3))),lat:Number(a.lat),lng:Number(a.lng),name:String(a.nota||'Acesso rodoviário'),confirmed:true}];
+  });
+  Promise.resolve(registerPlugin('RjpCarBridge').setAccesses({accesses:items})).catch(()=>{});
+ },[accessos]);
 `;
-s=s.replace(marker,marker+effect);
+s=s.replace(marker,effect+marker);
 writeFileSync(path,s);
-console.log('Sincronização de acessos confirmados com Android Auto integrada');
+console.log('Bridge integrado no ecrã ativo do Navigator');
