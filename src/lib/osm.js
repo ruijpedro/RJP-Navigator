@@ -15,14 +15,17 @@ export async function fetchOverpass(query,fetcher=fetch){
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(),60000);
   try{
-   const r=await fetcher(endpoint,{method:'POST',body:new URLSearchParams({data:query}),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:controller.signal});
+   const r=await fetcher(endpoint,{method:'POST',body:new URLSearchParams({data:query}),headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},signal:controller.signal});
    if(!r.ok)throw Error(`HTTP ${r.status}`);
-   const data=await r.json();
-   if(!data||!Array.isArray(data.elements)||data.remark?.includes('error'))throw Error(data.remark||'Resposta incompleta');
+   const type=r.headers?.get?.('content-type')||'';
+   if(/xml|html/i.test(type))throw Error('Servidor devolveu XML/HTML em vez de JSON');
+   let data;
+   try{data=await r.json();}catch{throw Error('Resposta Overpass inválida (JSON esperado)');}
+   if(!data||!Array.isArray(data.elements)||(data.remark&&/error|timeout|runtime|memory/i.test(data.remark)))throw Error(data.remark||'Resposta incompleta');
    return {elements:data.elements,origin:endpoint};
   }catch(e){lastError=e;}finally{clearTimeout(timer);}
  }
- throw Error('Não foi possível consultar o OpenStreetMap/Overpass. Confirma a internet e tenta novamente. '+(lastError?.message||''));
+ throw Error('Atualização online indisponível. Tenta novamente mais tarde. '+(lastError?.message||''));
 }
 
 class Heap{
