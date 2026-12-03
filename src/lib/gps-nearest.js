@@ -75,7 +75,7 @@ export function pkFromPosition(along,references){
 const normalize=(v)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const lineId=name=>{
  const n=normalize(name);
- const overrides={linhadoeste:'oeste',linhadonorte:'norte',linhadominho:'minho',linhadodouro:'douro',linhadecascais:'cascais',linhadecintura:'cintura',linhadosul:'sul',linhadoalgarve:'algarve',linhadabeiraalta:'beira-alta',linhadabeirabaixa:'beira-baixa'};
+ const overrides={linhadoeste:'oeste',linhadooeste:'oeste',linhadonorte:'norte',linhadominho:'minho',linhadodouro:'douro',linhadecascais:'cascais',linhadecintura:'cintura',linhadosul:'sul',linhadoalgarve:'algarve',linhadabeiraalta:'beira-alta',linhadabeirabaixa:'beira-baixa'};
  return overrides[n]||null;
 };
 
