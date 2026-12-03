@@ -19,6 +19,8 @@ import androidx.car.app.model.ItemList;
 import androidx.car.app.model.ListTemplate;
 import androidx.car.app.model.MessageTemplate;
 import androidx.car.app.model.Row;
+import androidx.car.app.model.SearchTemplate;
+import androidx.car.app.constraints.ConstraintManager;
 import androidx.car.app.model.Template;
 import androidx.car.app.validation.HostValidator;
 import org.json.JSONArray;
@@ -86,6 +88,42 @@ public final class RjpCarAppService extends CarAppService {
         return output;
     }
 
+    private static Row accessRow(CarContext context, Access a) {
+        return new Row.Builder().setTitle(a.title).addText(a.subtitle)
+            .setOnClickListener(() -> {
+                Uri uri = Uri.parse(String.format(Locale.US, "geo:0,0?q=%.7f,%.7f", a.lat, a.lng));
+                try { context.startCarApp(new Intent(CarContext.ACTION_NAVIGATE, uri)); }
+                catch (Exception ignored) {
+                    androidx.car.app.CarToast.makeText(context, "Navegação indisponível", androidx.car.app.CarToast.LENGTH_SHORT).show();
+                }
+            }).build();
+    }
+    private static final class AccessSearchScreen extends Screen {
+        private String query = "";
+        AccessSearchScreen(CarContext context) { super(context); }
+        @NonNull @Override public Template onGetTemplate() {
+            ItemList.Builder list = new ItemList.Builder();
+            int limit = getCarContext().getCarService(ConstraintManager.class)
+                .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST);
+            int count = 0;
+            for (Access a : readConfirmed(getCarContext())) {
+                if (!(a.title+" "+a.subtitle).toLowerCase(Locale.ROOT).contains(query)) continue;
+                if (count++ >= limit) break;
+                list.addItem(accessRow(getCarContext(), a));
+            }
+            list.setNoItemsMessage("Sem acessos correspondentes");
+            return new SearchTemplate.Builder(new SearchTemplate.SearchCallback() {
+                @Override public void onSearchTextChanged(@NonNull String text) {
+                    query = text.trim().toLowerCase(Locale.ROOT); invalidate();
+                }
+                @Override public void onSearchSubmitted(@NonNull String text) {
+                    query = text.trim().toLowerCase(Locale.ROOT); invalidate();
+                }
+            }).setHeaderAction(Action.BACK).setSearchHint("Linha, PK ou acesso")
+              .setInitialSearchText(query).setItemList(list.build()).build();
+        }
+    }
+
     private static final class AccessScreen extends Screen {
         private final SharedPreferences preferences;
         private List<Access> cached = new ArrayList<>();
@@ -122,7 +160,8 @@ public final class RjpCarAppService extends CarAppService {
                         .setStartHeaderAction(Action.APP_ICON).build()).build();
             }
             ItemList.Builder list = new ItemList.Builder();
-            for (int i = 0; i < Math.min(data.size(), 25); i++) {
+            int limit = getCarContext().getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST);
+            for (int i = 0; i < Math.min(data.size(), limit); i++) {
                 Access a = data.get(i);
                 list.addItem(new Row.Builder()
                         .setTitle(a.title)
@@ -140,6 +179,8 @@ public final class RjpCarAppService extends CarAppService {
                     .setHeader(new Header.Builder()
                             .setTitle("RJP Navigator Auto")
                             .setStartHeaderAction(Action.APP_ICON).build())
+                    .addAction(new Action.Builder().setTitle("Pesquisar").setOnClickListener(() ->
+                        getScreenManager().push(new AccessSearchScreen(getCarContext()))).build())
                     .setSingleList(list.build())
                     .build();
         }
