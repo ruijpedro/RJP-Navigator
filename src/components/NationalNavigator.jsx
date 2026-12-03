@@ -1,5 +1,4 @@
 import {diagnoseIterations} from '../lib/pk-audit.mjs';
-import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {mergeControlPoints} from '../lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -159,7 +158,6 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
  const evaluatedMilestones=useMemo(()=>assessMilestones(combinedMilestones,baseCalibration),[combinedMilestones,baseCalibration]);
  const enhanced=useMemo(()=>improveCalibrationWithMilestones(currentRoute,lineAnchors,evaluatedMilestones),[currentRoute,lineAnchors,evaluatedMilestones]);
  const calibration=useMemo(()=>calibrateReferences(currentRoute,enhanced.anchors),[currentRoute,enhanced.anchors]);
- const pkAudit=useMemo(()=>diagnoseIterations((calibration.anchors||[]).map(a=>({...a,chainage:a.along}))),[calibration]);
  const pkAudit=useMemo(()=>diagnoseIterations((calibration.anchors||[]).map(a=>({...a,chainage:a.along}))),[calibration]);
  const diagnostics=useMemo(()=>calibrationDiagnostics(calibration),[calibration]);
  const hectometers=useMemo(()=>generateHectometers(calibration),[calibration]);
