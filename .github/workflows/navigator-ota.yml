@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'src/**'
       - 'scripts/**'
+      - 'tests/**'
 permissions:
   contents: write
 concurrency:
@@ -23,7 +24,7 @@ jobs:
           node-version: '22'
       - run: npm install --include=dev --no-audit --no-fund --legacy-peer-deps --package-lock=false --registry=https://registry.npmjs.org/
       - run: npm run repair:data && npm run verify:network && npm test
-      - run: npm run prepare:pk && npm run verify:pk && npm run prepare:maps && npm run build
+      - run: npm run prepare:pk && npm run verify:pk && node scripts/audit-national-pk.mjs && npm run prepare:maps && npm run build
       - name: Persist validated railway PK snapshot
         if: github.ref == 'refs/heads/feature/ip-rail-engine'
         run: |
