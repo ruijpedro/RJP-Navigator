@@ -1,4 +1,5 @@
 import {diagnoseIterations} from '../lib/pk-audit.mjs';
+import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {mergeControlPoints} from '../lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -159,6 +160,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
  const enhanced=useMemo(()=>improveCalibrationWithMilestones(currentRoute,lineAnchors,evaluatedMilestones),[currentRoute,lineAnchors,evaluatedMilestones]);
  const calibration=useMemo(()=>calibrateReferences(currentRoute,enhanced.anchors),[currentRoute,enhanced.anchors]);
  const pkAudit=useMemo(()=>diagnoseIterations((calibration.anchors||[]).map(a=>({...a,chainage:a.along}))),[calibration]);
+ const pkAudit=useMemo(()=>diagnoseIterations((calibration.anchors||[]).map(a=>({...a,chainage:a.along}))),[calibration]);
  const diagnostics=useMemo(()=>calibrationDiagnostics(calibration),[calibration]);
  const hectometers=useMemo(()=>generateHectometers(calibration),[calibration]);
  const update=(patch)=>{const next={...store,...patch};if(!save(next)){setNotice('O armazenamento local está cheio. Exporta primeiro uma cópia e importa geometria simplificada.');return false;}setStore(next);return true;};
@@ -301,7 +303,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     </div>}
    </section>
   </section>
-  <details className="card national-data"><summary>Calibração PK/GPS e referências</summary>
+  <details className="card national-data"><summary>Calibração PK/GPS e referências</summary><p>Auditoria PK: {pkAudit.baseline.status==='cross-checked'?'Coerência interna':pkAudit.baseline.status==='review'?'Rever referências':'Sem validação suficiente'} · {pkAudit.baseline.checks.length} controlos cruzados · erro máximo {pkAudit.baseline.maxError==null?'—':Math.round(pkAudit.baseline.maxError)+' m'}</p><small>{pkAudit.trials.length} hipóteses de anomalia; nenhuma referência removida automaticamente.</small>
    <div className="actions"><label className="file-action">Importar CSV de referências<input ref={csvInput} type="file" accept=".csv,.txt,text/csv" onChange={e=>importAnchors(e.target.files?.[0])}/></label><button onClick={exportCSV}>Exportar referências CSV</button><button onClick={exportJSON}>Backup nacional JSON</button><label className="file-action">Restaurar backup JSON<input ref={backupInput} type="file" accept=".json" onChange={e=>importBackup(e.target.files?.[0])}/></label></div>
    <code>linha;pk;latitude;longitude</code><pre className="national-csv">Linha do Oeste;21+191;38.7975269;-9.3131841{String.fromCharCode(10)}Linha do Oeste;191+191;40.0099762;-8.8131480</pre>
    <p className="footnote"><strong>Exemplo de formato, não dados certificados.</strong> Os extremos do Oeste vieram de imagens com sistema de coordenadas ainda por confirmar; não ficam automaticamente classificados como verificados.</p>
