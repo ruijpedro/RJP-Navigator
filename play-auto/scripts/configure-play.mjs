@@ -54,9 +54,16 @@ assert(xml.includes('RjpCarAppService'),'Serviço Android Auto não integrado');
 xml=xml.replace(/android:label="RJP Navigator"(?=\s*android:exported="true")/,'android:label="RJP Navigator Auto"');
 const appMatch=xml.match(/<application\b[^>]*>/);
 assert(appMatch,'Tag application em falta');
-const tag=appMatch[0].replace(/android:icon="[^"]*"/,'android:icon="@mipmap/ic_launcher"')
-  .replace(/android:roundIcon="[^"]*"/,'android:roundIcon="@mipmap/ic_launcher_round"');
+let tag=appMatch[0];
+for(const [attr,value] of [['android:icon','@mipmap/ic_launcher'],['android:roundIcon','@mipmap/ic_launcher_round']]){
+ const re=new RegExp(attr+'="[^"]*"');
+ tag=re.test(tag)?tag.replace(re,attr+'="'+value+'"'):tag.replace(/>$/,' '+attr+'="'+value+'">');
+}
 xml=xml.replace(appMatch[0],tag);
+xml=xml.replace(/<service\b[^>]*android:name="pt.rjp.navigator.RjpCarAppService"[^>]*>/,service=>{
+ const re=/android:icon="[^"]*"/;
+ return re.test(service)?service.replace(re,'android:icon="@mipmap/ic_launcher"'):service.replace(/>$/,' android:icon="@mipmap/ic_launcher">');
+});
 // A geolocalização do Capacitor exige ambas as permissões no manifest final.
 for (const permission of ['android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION']) {
   if (!xml.includes('android:name="'+permission+'"')) {
