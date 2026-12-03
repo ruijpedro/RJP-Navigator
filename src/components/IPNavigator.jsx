@@ -1,4 +1,5 @@
 import {diagnoseIterations} from '../lib/pk-audit.mjs';
+import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {buildRoadAnchors} from '../lib/road-controls.mjs';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -61,6 +62,7 @@ export default function IPNavigator({gps,onGPS}){
  const effectiveAnchors=useMemo(()=>({...bundledAnchors,...anchors}),[bundledAnchors,anchors]);
  const localAnchors=railKey?(effectiveAnchors[railKey]||[]):[];
  const pkAudit=diagnoseIterations(localAnchors);
+ const roadAudit=useMemo(()=>diagnoseIterations(localAnchors),[localAnchors]);
  const pk=pkStatus(near?.road?.distance<=30?projection?.chainage:NaN,localAnchors);
  function saveAnchors(list){
   const next={...anchors,[railKey]:list};
@@ -148,7 +150,7 @@ export default function IPNavigator({gps,onGPS}){
   <button type="button" onClick={onGPS}>Atualizar GPS</button>
   {near&&Object.entries(near).map(([k,x])=>x&&<p key={k}><b>{keys[k]} mais próxima:</b> {x.item.name} · {Math.round(x.distance)} m</p>)}
   <div className="card">
-   <h3>Calibração de PK</h3><small>{Object.keys(bundledAnchors).length} troços com referências integradas compatíveis.</small>
+   <h3>Calibração de PK</h3><p>Auditoria: {roadAudit.baseline.checks.length} controlos cruzados · erro máximo {roadAudit.baseline.maxError==null?'não validado':Math.round(roadAudit.baseline.maxError)+' m'}</p><small>{Object.keys(bundledAnchors).length} troços com referências integradas compatíveis.</small>
    <p>Corredor GPS: {rail?.name||'Indisponível'} {rail?.detail||''}</p>
    <p><b>{pk.status==='calibrated'?'PK estimado entre referências: '+(pk.pk/1000).toFixed(3):'PK indisponível'}</b></p>
    <label>PK conhecido (km) <input inputMode="decimal" value={pkInput} onChange={e=>setPkInput(e.target.value)} placeholder="Ex.: 123,456"/></label>
