@@ -1,3 +1,4 @@
+import {diagnoseIterations} from '../lib/pk-audit.mjs';
 import {mergeControlPoints} from '../lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -157,6 +158,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
  const evaluatedMilestones=useMemo(()=>assessMilestones(combinedMilestones,baseCalibration),[combinedMilestones,baseCalibration]);
  const enhanced=useMemo(()=>improveCalibrationWithMilestones(currentRoute,lineAnchors,evaluatedMilestones),[currentRoute,lineAnchors,evaluatedMilestones]);
  const calibration=useMemo(()=>calibrateReferences(currentRoute,enhanced.anchors),[currentRoute,enhanced.anchors]);
+ const pkAudit=useMemo(()=>diagnoseIterations((calibration.anchors||[]).map(a=>({...a,chainage:a.along}))),[calibration]);
  const diagnostics=useMemo(()=>calibrationDiagnostics(calibration),[calibration]);
  const hectometers=useMemo(()=>generateHectometers(calibration),[calibration]);
  const update=(patch)=>{const next={...store,...patch};if(!save(next)){setNotice('O armazenamento local está cheio. Exporta primeiro uma cópia e importa geometria simplificada.');return false;}setStore(next);return true;};
@@ -279,7 +281,7 @@ export default function NationalNavigator({oesteRoute=null,obterGPS,network=null
     <p className="footnote">PK nacionais desenhados: {nationalKmLayer.markers.length} pontos de quilómetro inteiro em {nationalKmLayer.calibrated} troços; {nationalKmLayer.withoutPK} troços sem referências adequadas. Aproxima o mapa para veres mais rótulos. <strong>Valores estimados, não certificados</strong> salvo validação explícita.</p>
     <label className="national-check hecto-toggle"><input type="checkbox" checked={showHectometers} onChange={e=>setShowHectometers(e.target.checked)}/> Mostrar hectométricos (100 m) e marcos OSM da linha selecionada</label>
     
-    {calibration.ready&&<p className="footnote">Calibração: {diagnostics.quality}; {diagnostics.warnings} intervalos com alertas; maior distância entre âncoras: {Math.round(diagnostics.worstGapMeters||0)} m. Nenhum marco OSM é certificado automaticamente.</p>}
+    <p className="footnote">Controlo cruzado: {pkAudit.baseline.checks.length} pontos; erro máximo {pkAudit.baseline.maxError===null?"não validado":Math.round(pkAudit.baseline.maxError)+" m"}; {pkAudit.trials.length} hipóteses de anomalia. Nenhuma referência removida automaticamente.</p>{calibration.ready&&<p className="footnote">Calibração: {diagnostics.quality}; {diagnostics.warnings} intervalos com alertas; maior distância entre âncoras: {Math.round(diagnostics.worstGapMeters||0)} m. Nenhum marco OSM é certificado automaticamente.</p>}
     <label className="file-action national-file">Importar eixo GeoJSON WGS84<input ref={geoInput} type="file" accept=".geojson,.json" onChange={e=>importRoute(e.target.files?.[0])}/></label>
     <div className="national-separator"><h3>Adicionar linha/ramal</h3><div className="inline-fields"><input aria-label="Nome nova linha" value={customName} onChange={e=>setCustomName(e.target.value)} placeholder="Designação ferroviária"/><button onClick={addCustom}>Adicionar</button></div></div>
     </details>
