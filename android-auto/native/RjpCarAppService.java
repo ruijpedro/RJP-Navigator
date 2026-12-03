@@ -1,6 +1,12 @@
 package pt.rjp.navigator;
 
 import android.content.Context;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
@@ -127,6 +133,18 @@ public final class RjpCarAppService extends CarAppService {
     private static final class AccessScreen extends Screen {
         private final SharedPreferences preferences;
         private List<Access> cached = new ArrayList<>();
+        private Location location;
+        private LocationManager manager;
+        private final LocationListener gpsListener = fix -> { location = fix; invalidate(); };
+        private void startGPS() {
+            CarContext c = getCarContext();
+            if (c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
+            manager = (LocationManager)c.getSystemService(Context.LOCATION_SERVICE);
+            if (manager == null) return;
+            for (String provider : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                try { if (manager.isProviderEnabled(provider)) manager.requestLocationUpdates(provider, 5000L, 15f, gpsListener, Looper.getMainLooper()); } catch (RuntimeException ignored) {}
+            }
+        }
         private final SharedPreferences.OnSharedPreferenceChangeListener listener =
                 (prefs, key) -> {
                     if ("items".equals(key)) {
@@ -141,17 +159,25 @@ public final class RjpCarAppService extends CarAppService {
             getLifecycle().addObserver(new DefaultLifecycleObserver() {
                 @Override public void onStart(@NonNull LifecycleOwner owner) {
                     preferences.registerOnSharedPreferenceChangeListener(listener);
+                    startGPS();
                     cached = readConfirmed(getCarContext());
                     invalidate();
                 }
                 @Override public void onStop(@NonNull LifecycleOwner owner) {
                     preferences.unregisterOnSharedPreferenceChangeListener(listener);
+                    if (manager != null) manager.removeUpdates(gpsListener);
                 }
             });
         }
+        private float distance(Access a) {
+            float[] result = new float[1];
+            Location.distanceBetween(location.getLatitude(), location.getLongitude(), a.lat, a.lng, result);
+            return result[0];
+        }
         @NonNull @Override
         public Template onGetTemplate() {
-            List<Access> data = cached;
+            List<Access> data = new ArrayList<>(cached);
+            if (location != null) data.sort((a,b) -> Float.compare(distance(a), distance(b)));
             if (data.isEmpty()) {
                 return new MessageTemplate.Builder(
                     "Ainda não existem acessos rodoviários confirmados. Os acessos guardados ficam disponíveis offline."
@@ -165,7 +191,7 @@ public final class RjpCarAppService extends CarAppService {
                 Access a = data.get(i);
                 list.addItem(new Row.Builder()
                         .setTitle(a.title)
-                        .addText(a.subtitle)
+                        .addText(location == null ? a.subtitle : a.subtitle + " · " + String.format(Locale.US, "%.1f km", distance(a)/1000f))
                         .setOnClickListener(() -> {
                             Uri uri = Uri.parse(String.format(Locale.US, "geo:0,0?q=%.7f,%.7f", a.lat, a.lng));
                             try {
