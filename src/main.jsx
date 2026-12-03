@@ -297,9 +297,9 @@ function App(){
  async function atualizarCartografia(silent=false,preferredRoute=null,needAssets=true){
   if(loadingOSM)return;
   setLoadingOSM(true);setOsmError('');
+  let activeRoute=preferredRoute||route;
   if(!silent)setNotice('A descarregar a linha ferroviária real e os pontos OSM. Pode demorar até alguns minutos.');
   try{
-   let activeRoute=preferredRoute||route;
    if(!activeRoute){
     const res=await fetchOverpass(REL_QUERY);
     activeRoute=createRouteFromOSM(res.elements,[REF_START.lat,REF_START.lng],[REF_END.lat,REF_END.lng]);
@@ -314,7 +314,7 @@ function App(){
    }
    setPreloadStatus('Traçado carregado e guardado neste dispositivo');
    setNotice(`Cartografia carregada: ${(activeRoute.length/1000).toFixed(1)} km de geometria e ${points?.length||0} elementos OSM. Coordenadas PK aproximadas.`);
-  }catch(e){setOsmError(e.message);setNotice(`Não foi possível atualizar cartografia: ${e.message}`);}
+  }catch(e){if(activeRoute){setOsmError('');setPreloadStatus('Traçado local disponível — atualização online indisponível');if(!silent)setNotice('Mantida a cartografia local. Atualização dos elementos OSM indisponível.');}else{setOsmError(e.message);setNotice(`Não foi possível atualizar cartografia: ${e.message}`);}}
   finally{setLoadingOSM(false);}
  }
  // Primeiro arranque: carregar o traçado que veio na APK/WebApp, antes de consultar a internet.
@@ -330,7 +330,7 @@ function App(){
     setPreloadStatus(data?.route?'Mapa da linha incluído na aplicação':'Traçado guardado no dispositivo');
    }else setPreloadStatus('A descarregar o traçado automaticamente (necessita de internet)');
    if(!installedRoute||!installedAssets.length){
-    if(navigator.onLine===false){setOsmError('Sem ligação: mapa ferroviário online e traçado detalhado dependem de internet no primeiro carregamento.');return;}
+    if(navigator.onLine===false){if(installedRoute){setPreloadStatus('Traçado local disponível — offline');setOsmError('');}else setOsmError('Sem ligação e sem traçado local disponível.');return;}
     await atualizarCartografia(true,installedRoute,!installedAssets.length);
    }
   }
