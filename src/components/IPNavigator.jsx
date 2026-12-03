@@ -13,11 +13,13 @@ async function load(path){
 function railFallback(data){
  return (data.linhas||[]).flatMap(line=>(line.segmentos||[]).map(s=>({name:line.nome,detail:s.segmento,points:s.coords}))).filter(x=>x.points?.length>1);
 }
+function roadLabel(x){const a=x.sourceAttributes||{};const names=[a.roadnumber,a.road1,a.road2,a.road3,a.road4,x.name].map(v=>String(v||'').trim()).filter(v=>/^(?:A|AE|IP|IC|EN|ER|N|R)\s*\d/i.test(v));return [...new Set(names)].join(' / ')||x.name||'Estrada sem identificação';}
+function roadColor(x){const n=roadLabel(x);return /^A\s*\d/i.test(n)?'#2563eb':/^IP/i.test(n)?'#7c3aed':/^IC/i.test(n)?'#d97706':'#168369';}
 const keys={rail:'Linha ferroviária',road:'Estrada',stations:'Estação/apeadeiro'};
 export default function IPNavigator({gps,onGPS}){
  const [data,setData]=useState({rail:[],road:[],stations:[]});
  const [status,setStatus]=useState('A carregar cartografia offline…');
- const [management,setManagement]=useState('');
+ const [management,setManagement]=useState('IP');
  const [kind,setKind]=useState('road'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
  const [anchors,setAnchors]=useState(()=>{try{return JSON.parse(localStorage.getItem('rjp-ip-road-pk-v1')||'{}')||{}}catch{return {}}});
  const [targetPK,setTargetPK]=useState(''),[target,setTarget]=useState(null),[targetMessage,setTargetMessage]=useState('');
@@ -40,6 +42,7 @@ export default function IPNavigator({gps,onGPS}){
  useEffect(()=>{
   if(!mapEl.current)return;
   const map=L.map(mapEl.current,{preferCanvas:true,scrollWheelZoom:false}).setView([39.6,-8.2],7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   const layers=L.layerGroup().addTo(map);
   mapRef.current=map;layersRef.current=layers;overlayRef.current=L.layerGroup().addTo(map);
   L.control.scale({imperial:false}).addTo(map);
@@ -47,9 +50,10 @@ export default function IPNavigator({gps,onGPS}){
  },[]);
  const managementOptions=useMemo(()=>[...new Set(data.road.map(x=>String(x.sourceAttributes?.gestao||'Não identificada').trim()||'Não identificada'))].sort(),[data.road]);
  const items=useMemo(()=> (data[kind]||[]).filter(x=>!management||(String(x.sourceAttributes?.gestao||'Não identificada').trim()||'Não identificada')===management),[data,kind,management]);
- const hits=useMemo(()=>items.filter(x=>normalize([x.name,x.detail,x.line,x.municipality,x.district].join(' ')).includes(normalize(query))).slice(0,60),[items,query]);
+ const hits=useMemo(()=>{if(!query.trim())return [];const groups=new Map();for(const x of items){if(!normalize([roadLabel(x),x.detail].join(' ')).includes(normalize(query)))continue;const key=roadLabel(x);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}return [...groups.entries()].slice(0,20);},[items,query]);
  const near=useMemo(()=>gps?Object.fromEntries(Object.entries(data).map(([k,list])=>[k,nearest(gps,k==='road'?items:list)])):null,[gps,data,items]);
  const rail=near?.road?.item;
+ const centered=useRef(false);useEffect(()=>{if(gps&&!centered.current&&mapRef.current&&Number.isFinite(+gps.lat)&&Number.isFinite(+gps.lng)){centered.current=true;mapRef.current.setView([+gps.lat,+gps.lng],13);}},[gps]);
  const railKey=rail?JSON.stringify([rail.name,rail.detail,rail.points[0],rail.points.at(-1),rail.points.length]):null;
  const projection=useMemo(()=>{
   if(!rail||!gps)return null;
@@ -121,10 +125,7 @@ export default function IPNavigator({gps,onGPS}){
  useEffect(()=>{
   const group=layersRef.current,map=mapRef.current;
   if(!group||!map)return;
-  group.clearLayers();
-  for(const segment of items){
-   if(segment.points?.length>1)L.polyline(segment.points,{color:'#168369',weight:2,interactive:false}).addTo(group);
-  }
+  const draw=()=>{group.clearLayers();const bounds=map.getBounds().pad(0.15),zoom=map.getZoom();for(const segment of items){if(segment.points?.length<2)continue;const b=segment.bbox; if(b&&Array.isArray(b)&&b.length===4){/* bounds checked from actual geometry below */}if(!bounds.intersects(L.latLngBounds(segment.points)))continue;L.polyline(segment.points,{color:roadColor(segment),weight:zoom<9?1:zoom<13?2:3,opacity:0.8,interactive:false}).addTo(group);}};draw();map.on('moveend',draw);return()=>map.off('moveend',draw);
  },[items]);
  useEffect(()=>{
   const group=overlayRef.current,map=mapRef.current;if(!group||!map)return;group.clearLayers();
@@ -142,14 +143,11 @@ export default function IPNavigator({gps,onGPS}){
  useEffect(()=>{const map=mapRef.current;if(!map||!selected)return;if(selected.points?.length>1)map.fitBounds(L.latLngBounds(selected.points),{padding:[18,18]});else if(selected.point)map.setView(selected.point,14);},[selected]);
  useEffect(()=>{if(!target||!mapRef.current)return;const map=mapRef.current;const marker=L.circleMarker(target,{radius:9,color:'#e78a18'}).addTo(map);map.setView(target,16);return()=>{marker.remove()};},[target]);
  const changeKind=k=>{setKind(k);setSelected(null)};
- return <section className="card" aria-label="Rodovia">
+ return <section className="card rjp-road" aria-label="Rodovia"><style>{`.rjp-road .leaflet-control-zoom a{display:block!important;width:32px!important;height:32px!important;line-height:32px!important;padding:0!important;border-radius:0!important;color:#222!important;background:#fff!important;text-align:center!important}.rjp-road .leaflet-container{z-index:0}.rjp-road .road-results button{background:transparent;color:inherit;border:1px solid #ccd8d2;border-radius:6px;margin:2px 0;min-height:36px}`}</style>
   <h2>Rodovia</h2>
-  <p>{status}. Base geográfica sem necessidade de mosaicos online.</p>
-  <p><b>{data.rail.length}</b> segmentos ferroviários · <b>{data.road.length}</b> troços rodoviários · <b>{data.stations.length}</b> estações e apeadeiros</p>
-  <button type="button" onClick={onGPS}>Atualizar GPS</button>
-  {near&&Object.entries(near).map(([k,x])=>x&&<p key={k}><b>{keys[k]} mais próxima:</b> {x.item.name} · {Math.round(x.distance)} m</p>)}
-  <div className="card">
-   <h3>Calibração de PK</h3><p>Auditoria: {roadAudit.baseline.checks.length} controlos cruzados · erro máximo {roadAudit.baseline.maxError==null?'não validado':Math.round(roadAudit.baseline.maxError)+' m'}</p><small>{Object.keys(bundledAnchors).length} troços com referências integradas compatíveis.</small>
+  <small>{status}</small>
+  <button type="button" onClick={()=>{onGPS?.();if(gps&&mapRef.current)mapRef.current.setView([+gps.lat,+gps.lng],14);}}>Centrar GPS</button>
+  <details className="card"><summary>Calibração de PK</summary><p>Auditoria: {roadAudit.baseline.checks.length} controlos cruzados · erro máximo {roadAudit.baseline.maxError==null?'não validado':Math.round(roadAudit.baseline.maxError)+' m'}</p><small>{Object.keys(bundledAnchors).length} troços com referências integradas compatíveis.</small>
    <p>Corredor GPS: {rail?.name||'Indisponível'} {rail?.detail||''}</p>
    <p><b>{pk.status==='calibrated'?'PK estimado entre referências: '+(pk.pk/1000).toFixed(3):'PK indisponível'}</b></p>
    <label>PK conhecido (km) <input inputMode="decimal" value={pkInput} onChange={e=>setPkInput(e.target.value)} placeholder="Ex.: 123,456"/></label>
@@ -159,13 +157,13 @@ export default function IPNavigator({gps,onGPS}){
    <p>{calMessage}</p><small>Controlo cruzado: {pkAudit.baseline.checks.length} pontos; erro máximo {pkAudit.baseline.maxError===null?"não validado":Math.round(pkAudit.baseline.maxError)+" m"}.</small>
    {localAnchors.map((a,i)=><p key={a.chainage}>PK {(a.pk/1000).toFixed(3)} <button type="button" onClick={()=>saveAnchors(localAnchors.filter((_,j)=>i!==j))}>Remover</button></p>)}
    <small>São necessários dois pontos no mesmo corredor. Confirme a linha e o PK no terreno. Calibração local, não certificada; não utilizar como referência de segurança operacional.</small>
-  </div>
-  <p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice.</p>
+  </details>
+  <details><summary>Informação e precisão</summary><p className="footnote">Distâncias aproximadas. A presença de uma estrada próxima não confirma acesso autorizado. A cartografia não contém PK oficiais associados a cada vértice. Mapa de fundo © OpenStreetMap; corredores disponíveis offline.</p></details>
   
   <label>Gestão rodoviária <select value={management} onChange={e=>{setManagement(e.target.value);setSelected(null);setTarget(null);setTargetMessage('')}}><option value="">Todas — jurisdição a confirmar</option>{managementOptions.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-  <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar nome, estrada, linha ou distrito"/>
-  <div style={{maxHeight:220,overflowY:'auto'}}>{hits.map((x,i)=><button type="button" key={i} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>{setSelected(x);setTarget(null);setTargetMessage('')}}>{x.name} · {x.detail||x.line||x.municipality||''} · {x.sourceAttributes?.gestao||'Gestão não identificada'}</button>)}</div>
-  <div ref={mapEl} style={{height:380,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa vetorial offline de corredores ferroviários e pontos selecionados"/>
+  <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Pesquisar cartografia IP" placeholder="Pesquisar estrada (EN109, A1, IC2…)"/>
+  {hits.length>0&&<div className="road-results" style={{maxHeight:130,overflowY:'auto'}}>{hits.map(([name,segments])=><button type="button" key={name} style={{display:'block',width:'100%',textAlign:'left',padding:6}} onClick={()=>{const x=segments.find(v=>effectiveAnchors[JSON.stringify([v.name,v.detail,v.points[0],v.points.at(-1),v.points.length])]?.length>=2)|| (gps?nearest(gps,segments)?.item:null)||segments[0];setSelected(x);setTarget(null);setTargetMessage('');setQuery('');}}>{name} · {segments.length} troços</button>)}</div>}
+  <div ref={mapEl} style={{height:'min(62vh,560px)',minHeight:320,background:'#e5e7eb',borderRadius:8}} role="img" aria-label="Mapa rodoviário com corredores offline e fundo OpenStreetMap"/>
   {selected?.points?.length>1&&<div><label>PK a localizar <input value={targetPK} onChange={e=>{setTargetPK(e.target.value);setTarget(null)}} placeholder="123,456"/></label><button onClick={locatePK}>Localizar PK</button><p>{targetMessage}</p></div>}
   {target&&<div><p>{target.map(x=>x.toFixed(6)).join(', ')}</p><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+target.join(',')}>Google Maps — PK</a> · <a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+target.join(',')+'&navigate=yes'}>Waze — PK</a></div>}
   {selected?.points?.length>1&&<div className="actions"><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+selected.points[0].join(',')}>Google Maps — início do troço</a><a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+selected.points[0].join(',')+'&navigate=yes'}>Waze — início do troço</a></div>}
