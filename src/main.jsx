@@ -17,6 +17,7 @@ import NationalNavigator from './components/NationalNavigator.jsx';
 import IPNavigator from './components/IPNavigator.jsx';
 import {loadNationalNetwork} from './lib/network-loader.js';
 import {closestRailwayGPS} from './lib/gps-nearest.js';
+import {stabilizeRailFix} from './lib/gps-stability.js';
 import {NATIONAL_PRESETS} from './lib/national-presets-v42.js';
 import {loadPKReferences,emptyPKReferences} from './lib/pk-references.js';
 import {gpsAreaCell,describeGPSArea,formatGPSCoordinates} from './lib/gps-area.js';
@@ -146,7 +147,7 @@ function App(){
   };
   start();return()=>{active=false;if(watchId!=null){if(geolocation)geolocation.clearWatch({id:watchId}).catch(()=>{});else navigator.geolocation.clearWatch(watchId);}};
  },[gpsTracking]);
- const nearestGPS=useMemo(()=>gps&&nationalNetwork?closestRailwayGPS(gps,nationalNetwork,{presets:NATIONAL_PRESETS,referenceSets:nationalPKRefs.lines,customAnchors:mergeControlPoints((()=>{try{return JSON.parse(localStorage.getItem('rjp_nav_nacional_v4')||'{}').anchors||{};}catch{return {};}})())}):null,[gps?.lat,gps?.lng,gps?.acc,nationalNetwork,nationalPKRefs]);
+ const rawNearestGPS=useMemo(()=>gps&&nationalNetwork?closestRailwayGPS(gps,nationalNetwork,{presets:NATIONAL_PRESETS,referenceSets:nationalPKRefs.lines,customAnchors:mergeControlPoints((()=>{try{return JSON.parse(localStorage.getItem('rjp_nav_nacional_v4')||'{}').anchors||{};}catch{return {};}})())}):null,[gps?.lat,gps?.lng,gps?.acc,nationalNetwork,nationalPKRefs]);
  // Reutiliza o serviço administrativo já usado ao tocar no mapa, mas só quando
  // o GPS muda de zona (não em cada atualização de watchPosition).
  const [gpsArea,setGpsArea]=useState(null),[gpsAreaLoading,setGpsAreaLoading]=useState(false),[gpsAreaError,setGpsAreaError]=useState('');
@@ -177,7 +178,10 @@ function App(){
  },[areaCell]);
  const gpsPlace=describeGPSArea(gpsArea);
 
- const goToDetectedLine=()=>{if(nearestGPS?.nearest){setNationalFocus(nearestGPS.nearest.line);setTab('nacional');}};
+ const stabilityRef=useRef({});
+ const [nearestGPS,setNearestGPS]=useState(null);
+ useEffect(()=>{const next=stabilizeRailFix(stabilityRef.current,rawNearestGPS,gps?.time);stabilityRef.current=next.state;setNearestGPS(next.result);},[rawNearestGPS,gps?.time]);
+ const goToDetectedLine=()=>{if(nearestGPS?.nearest&&!nearestGPS.transitionPending&&!nearestGPS.ambiguous){setNationalFocus(nearestGPS.nearest.line);setTab('nacional');}};
  const [form,setForm]=useState({categoria:'Passagem de Nível',nome:'',pk:'',localidade:'',concelho:'',freguesia:'',observacoes:''});
  const importRef=useRef(null),jsonRef=useRef(null);
  const base=useMemo(()=>[...getBase(),...extras.map((x,i)=>({...x,key:x.key||`extra-${i}`,titulo:x.nome||x.pk||'Local registado'}))], [extras]);
