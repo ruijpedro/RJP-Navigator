@@ -79,17 +79,38 @@ const lineId=name=>{
  return overrides[n]||null;
 };
 
+// Immutable bundled geometry: cache bounds by coordinate array identity.
+const boundsCache=new WeakMap();
+function lowerBound(point,coords){
+ let b=boundsCache.get(coords);
+ if(!b){
+  b=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const p of coords){
+   if(!Array.isArray(p)||!validGPS(p[0],p[1]))return 0;
+   b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);
+   b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1]);
+  }
+  boundsCache.set(coords,b);
+ }
+ // Latitude-only lower bound is conservative even for longitudes far away.
+ return Math.max(0,b[0]-point.lat,point.lat-b[2])*110000;
+}
 /** Find nearest line independent from PK, then interpolate only where anchors permit it. */
 export function closestRailwayGPS(point,network,{presets={},customAnchors={},referenceSets={},extraRoutes=[]}={}){
  if(!validGPS(point?.lat,point?.lng))return {error:'Localização GPS inválida.'};
  const accuracy=point.acc==null||point.acc===''?NaN:Number(point.acc);
  const hits=[];
  const data=(network?.linhas||[]).flatMap(line=>(line.segmentos||[]).map((seg,i)=>({name:line.nome,index:i,coords:seg.coords,source:'Rede Ferroviária Nacional'})));
- const lines=[...data,...extraRoutes];
- for(const item of lines){
+ const lines=[...data,...extraRoutes].filter(x=>Array.isArray(x.coords)&&x.coords.length>=2)
+  .map(item=>({item,bound:lowerBound(point,item.coords)})).sort((a,b)=>a.bound-b.bound);
+ let bestDistance=Infinity;
+ for(const {item,bound} of lines){
+  // Maximum ambiguity window is 150 m; keep every possible alternative.
+  if(bound>bestDistance+150)break;
   if(!item.coords?.length||item.coords.length<2)continue;
   const projected=projectToRail(point,item.coords);
   if(!projected)continue;
+  bestDistance=Math.min(bestDistance,projected.distance);
   hits.push({...projected,line:item.name,segmentIndex:item.index,source:item.source||'Traçado local',coords:item.coords,calibration:item.calibration});
  }
  if(!hits.length)return {error:'A cartografia nacional ainda não contém eixos para localizar uma linha.'};
