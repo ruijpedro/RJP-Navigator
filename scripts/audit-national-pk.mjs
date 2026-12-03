@@ -12,7 +12,8 @@ const rail=[];
 for(const line of network.linhas)for(const [i,seg] of (line.segmentos||[]).entries()){
  if(!seg.coords||seg.coords.length<2)continue;
  const anchors=[...(controls[idForLine(line.nome)]||[]),...(refs.lines?.[line.nome+'|'+i]||[])];
- const cal=calibrateReferences(makeRoute(seg.coords,'IP'),anchors);
+ let route;try{route=makeRoute(seg.coords,'IP');}catch(e){rail.push({line:line.nome,segment:i,ready:false,status:'geometry-rejected',reason:e.message});continue;}
+ const cal=calibrateReferences(route,anchors);
  const report=diagnoseIterations((cal.anchors||[]).map(a=>({...a,chainage:a.along})));
  rail.push({line:line.nome,segment:i,ready:cal.ready,span:cal.span||null,reason:cal.reason||null,...report.baseline,suspectCount:report.trials.length});
 }
