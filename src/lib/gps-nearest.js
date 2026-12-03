@@ -82,7 +82,7 @@ const lineId=name=>{
 /** Find nearest line independent from PK, then interpolate only where anchors permit it. */
 export function closestRailwayGPS(point,network,{presets={},customAnchors={},referenceSets={},extraRoutes=[]}={}){
  if(!validGPS(point?.lat,point?.lng))return {error:'Localização GPS inválida.'};
- const accuracy=Number(point.acc);
+ const accuracy=point.acc==null||point.acc===''?NaN:Number(point.acc);
  const hits=[];
  const data=(network?.linhas||[]).flatMap(line=>(line.segmentos||[]).map((seg,i)=>({name:line.nome,index:i,coords:seg.coords,source:'Rede Ferroviária Nacional'})));
  const lines=[...data,...extraRoutes];
@@ -101,10 +101,14 @@ export function closestRailwayGPS(point,network,{presets={},customAnchors={},ref
  const manual=customAnchors[lineId(winner.line)]||[];
  const anchors=winner.calibration|| (manual.length>=2?manual:(referenceSets[akey]?.length>=2?referenceSets[akey]:presets[akey]?.anchors||[]));
  const refs=anchorPositions(winner.coords,anchors);
- const pkInfo=winner.distance<=2000?pkFromPosition(winner.along,refs):null;
+ const candidatePK=winner.distance<=2000?pkFromPosition(winner.along,refs):null;
  const threshold=Math.max(40,Number.isFinite(accuracy)?Math.min(accuracy,100)*1.5:40);
  const alternatives=unique.slice(1).filter(c=>c.distance-winner.distance<=threshold).slice(0,3).map(c=>({line:c.line,distance:Math.round(c.distance)}));
- const near={line:winner.line,segmentIndex:winner.segmentIndex,lat:winner.lat,lng:winner.lng,offsetMeters:Math.round(winner.distance),source:winner.source,pk:pkInfo?.pk??null,pkLabel:pkInfo?.pkLabel??null,calibrationStatus:pkInfo?.calibrationStatus||'PK indisponível: faltam referências quilométricas',referenceGapMeters:pkInfo?.referenceGapMeters??null};
+ const poorGPS=Number.isFinite(accuracy)&&accuracy>DEFAULT_MAX_GPS_ERROR;
+ const ambiguous=alternatives.length>0;
+ const pkInfo=ambiguous||poorGPS?null:candidatePK;
+ const reason=ambiguous?'PK suspenso: linhas próximas indistinguíveis':poorGPS?'PK suspenso: precisão GPS reduzida':winner.distance>2000?'PK indisponível: afastado da ferrovia':'PK indisponível: faltam referências quilométricas';
+ const near={line:winner.line,segmentIndex:winner.segmentIndex,lat:winner.lat,lng:winner.lng,offsetMeters:Math.round(winner.distance),source:winner.source,pk:pkInfo?.pk??null,pkLabel:pkInfo?.pkLabel??null,calibrationStatus:pkInfo?.calibrationStatus||reason,referenceGapMeters:pkInfo?.referenceGapMeters??null};
  return {nearest:near,alternatives,ambiguous:alternatives.length>0,accuracyMeters:Number.isFinite(accuracy)?Math.round(accuracy):null,gpsQuality:Number.isFinite(accuracy)&&accuracy>DEFAULT_MAX_GPS_ERROR?'GPS com precisão reduzida':'GPS disponível',farFromRail:winner.distance>2000};
 }
 
