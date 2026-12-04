@@ -17,8 +17,10 @@ test('Bridge mantém apenas dados Android e sem internet própria',()=>{
 });
 test('Patch web não altera APK estável e filtra confirmados',()=>{
  const js=file('scripts/patch-web.mjs');
- assert.match(js,/RJP_CAR_AUTO_BRIDGE_V1/);
- assert.match(js,/Acesso confirmado pelo utilizador/);
+ assert.match(js,/RJP_CAR_AUTO_BRIDGE_V2/);
+ assert.match(js,/src\/main\.jsx/);
+ assert.match(js,/confirmadoEm/);
+ assert.match(js,/confirmed:true/);
 });
 test('Workflow isolado apenas execução manual',()=>{
  const wf=readFileSync(new URL('../../.github/workflows/android-auto-beta.yml',import.meta.url),'utf8');
