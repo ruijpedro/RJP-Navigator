@@ -4,7 +4,7 @@
  * Altera exclusivamente o projeto Android temporário no runner, sem tocar na versão estável.
  */
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync,unlinkSync,readdirSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 const app='android/app';
 const play=process.env.RJP_BUILD_PLAY==='true';
@@ -77,6 +77,16 @@ str=str.replace(/(<string name="app_name">)[\s\S]*?(<\/string>)/,'$1RJP Navigato
  .replace(/(<string name="title_activity_main">)[\s\S]*?(<\/string>)/,'$1RJP Navigator Auto$2');
 writeFileSync(strings,str);
 const resources='play-auto/branding/android-res';
+ // RJP_ICON_CLEANUP_V541: remove competing qualified default launcher resources.
+ const resRoot=join(app,'src/main/res');
+ for(const dir of readdirSync(resRoot,{withFileTypes:true})){
+  if(!dir.isDirectory()||! /^(drawable|mipmap)(-|$)/.test(dir.name))continue;
+  for(const file of readdirSync(join(resRoot,dir.name))){
+   if(/^ic_launcher(?:_round|_foreground|_background|_monochrome)?\.(?:png|webp|xml|jpg|jpeg)$/.test(file))
+    unlinkSync(join(resRoot,dir.name,file));
+  }
+ }
+
 for(const scale of ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']){
  for(const name of ['ic_launcher.png','ic_launcher_round.png']){
   const source=join(resources,'mipmap-'+scale,name);
