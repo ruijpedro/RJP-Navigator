@@ -139,6 +139,16 @@ s=s.replace("if(nearestGPS?.nearest){setNationalFocus","if(nearestGPS?.nearest){
 s=s.replace("{tab!=='nacional'&&<section className=\"quicksearch\">","{tab==='inicio'&&<section className=\"quicksearch\">");
 s=s.replace(/<button onClick=\{exportarJSON\}>Guardar cópia JSON<\/button>/g,'');
 s=s.replace("ⓘ Sobre a aplicação","ⓘ Fontes oficiais e informação legal");
+// Keep the inventory intact; expose only EDF and PN in the central inventory tab.
+if(!s.includes('RJP_EDF_PN_FILTER')){
+ const marker="{tab==='ativos'&&<main className=\"card\"><h2>Ativos ferroviários da base central</h2>";
+ if(s.includes(marker)){
+  s=s.replace(marker,"{tab==='ativos'&&<main className=\"card\"><h2>EDF · PN</h2>{/* RJP_EDF_PN_FILTER */}<div className=\"actions\"><button onClick={()=>setInventoryType('EDF')}>EDF — Edifícios</button><button onClick={()=>setInventoryType('PN')}>PN — Passagens de nível</button></div>");
+  s=s.replace('const [assetsConfig,setAssetsConfig]',"const [inventoryType,setInventoryType]=useState('EDF'); const [assetsConfig,setAssetsConfig]");
+  s=s.replace('{ativosCentrais.length} ativos;',"{ativosCentrais.filter(a=>a.tipo===inventoryType).length} ativos;");
+  s=s.replace('ativosCentrais.slice(0,250).map(a=>','ativosCentrais.filter(a=>a.tipo===inventoryType).map(a=>');
+ }
+}
 await writeFile(mainPath,s,'utf8');
 await writeFile('src/navigator-v49.css',`
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3!important}.leaflet-control-attribution a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:inherit!important;border:0!important;border-radius:0!important;font-size:inherit!important;font-weight:normal!important}
