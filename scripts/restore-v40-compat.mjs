@@ -94,7 +94,8 @@ const syncPanel=oldMain.slice(syncStart,syncEnd);
 const noticeAnchor='  {notice&&<div className="notice" role="status">{notice}<button title="Fechar" onClick={()=>setNotice(\'\')}>×</button></div>}';
 must(noticeAnchor,noticeAnchor+'\n'+syncPanel, 'painel sincronização');
 must("['nacional','Rede Nacional'],", "['nacional','Rede Nacional'],['ativos','Ativos ferroviários'],", 'navegação');
-const inventoryPanel=`  {tab==='ativos'&&<main className="card"><h2>Ativos ferroviários da base central</h2><p>{ativosCentrais.length} ativos; os dados são atualizados de 15 em 15 minutos quando o serviço responde.</p><div className="items">{ativosCentrais.slice(0,250).map(a=><div key={a.id} className="item"><b>{a.tipo} · {a.nome||a.id}</b><small>{a.linha} · {a.pk?'PK '+a.pk:'Sem PK'} · {validGPS(a.lat,a.lng)?'GPS disponível':'GPS a verificar'}</small></div>)}</div></main>}`;
+must("import React,", "import CentralInventory from './components/CentralInventory.jsx';\\nimport React,", 'componente inventário');
+const inventoryPanel=`  {tab==='ativos'&&<CentralInventory rows={ativosCentrais}/ >}`.replace('/ >','/>');
 must("  {tab==='nacional'&&<NationalNavigator",inventoryPanel+"\n  {tab==='nacional'&&<NationalNavigator",'inventário nacional');
 main='// '+note+' — preserva GPS/PK/PN/EDF e hectómetros.\n'+main;
 // Substituir os ficheiros só depois de validar as entradas históricas.
