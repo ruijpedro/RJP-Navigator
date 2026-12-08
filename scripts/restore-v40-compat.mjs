@@ -95,7 +95,7 @@ const noticeAnchor='  {notice&&<div className="notice" role="status">{notice}<bu
 must(noticeAnchor,noticeAnchor+'\n'+syncPanel, 'painel sincronização');
 must("['nacional','Rede Nacional'],", "['nacional','Rede Nacional'],['ativos','Ativos ferroviários'],", 'navegação');
 must("import React,", "import CentralInventory from './components/CentralInventory.jsx';\nimport React,", 'componente inventário');
-const inventoryPanel=`  {tab==='ativos'&&<CentralInventory rows={ativosCentrais}/ >}`.replace('/ >','/>');
+const inventoryPanel=`  {tab==='ativos'&&<CentralInventory rows={ativosCentrais} route={route} anchors={gpsAnchors} accessos={accessos}/ >}`.replace('/ >','/>');
 must("  {tab==='nacional'&&<NationalNavigator",inventoryPanel+"\n  {tab==='nacional'&&<NationalNavigator",'inventário nacional');
 main='// '+note+' — preserva GPS/PK/PN/EDF e hectómetros.\n'+main;
 // Substituir os ficheiros só depois de validar as entradas históricas.
