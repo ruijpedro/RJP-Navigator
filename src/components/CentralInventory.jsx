@@ -1,7 +1,27 @@
-import React,{useState} from 'react';
-import {parsePK,validGPS} from '../lib/rail.js';
-export default function CentralInventory({rows=[]}){
- const [type,setType]=useState('PN');
+import React,{useState,useEffect,useRef} from 'react';
+import L from 'leaflet';
+import {parsePK,validGPS,interpolatePK} from '../lib/rail.js';
+const valid=p=>p&&validGPS(p.lat,p.lng);
+function AssetMap({point,route}){
+ const el=useRef(null);
+ useEffect(()=>{const map=L.map(el.current).setView([point.lat,point.lng],16);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+ if(route?.coords?.length>1)L.polyline(route.coords,{color:'#006344',weight:3}).addTo(map);
+ L.circleMarker([point.lat,point.lng],{radius:9,color:'#d97706',fillOpacity:0.9}).addTo(map);
+ return()=>map.remove();},[point.lat,point.lng,route]);
+ return <div ref={el} style={{height:300,borderRadius:8}} aria-label="Localização do ativo no mapa"/>;
+}
+export default function CentralInventory({rows=[],route,anchors=[],accessos={}}){
+ const [type,setType]=useState('PN'),[selected,setSelected]=useState(null);
  const list=rows.filter(a=>a.tipo===type).sort((a,b)=>String(a.linha).localeCompare(String(b.linha),'pt')||(parsePK(a.pk)??Infinity)-(parsePK(b.pk)??Infinity));
- return <main className="card"><h2>Ativos ferroviários</h2><div className="actions">{[['EDF','Edifícios'],['PN','Passagens de nível']].map(([code,label])=><button key={code} type="button" aria-pressed={type===code} onClick={()=>setType(code)} style={{opacity:type===code?1:0.65}}>{code} — {label}</button>)}</div><p>{list.length} ativos</p>{!list.length&&<p>Sem registos disponíveis nesta categoria.</p>}<div className="items">{list.map(a=>{const pk=parsePK(a.pk);return <div key={a.id} className="item" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}><div style={{minWidth:0}}><b style={{display:'block'}}>{a.nome&&a.nome!==a.id&&!/^LO-PN-\d+$/i.test(a.nome)?a.nome:type}</b><small style={{display:'block'}}>{a.linha} · {validGPS(a.lat,a.lng)?'GPS disponível':'GPS a verificar'}</small></div><b style={{whiteSpace:'nowrap',textAlign:'right',fontVariantNumeric:'tabular-nums'}}>{pk==null?'Sem PK':(pk/1000).toFixed(3).replace('.',',')}</b></div>})}</div></main>;
+ return <main className="card"><h2>Ativos ferroviários</h2><div className="actions">{[['EDF','Edifícios'],['PN','Passagens de nível']].map(([code,label])=><button key={code} type="button" aria-pressed={type===code} onClick={()=>{setType(code);setSelected(null)}} style={{opacity:type===code?1:0.65}}>{code} — {label}</button>)}</div><p>{list.length} ativos</p>{!list.length&&<p>Sem registos disponíveis nesta categoria.</p>}<div className="items">{list.map(a=>{
+ const pk=parsePK(a.pk),oeste=a.linha==='Linha do Oeste';
+ const point=valid(a)?{lat:Number(a.lat),lng:Number(a.lng)}:oeste&&pk!=null?interpolatePK(pk,route,anchors):null;
+ const access=oeste&&pk!=null?accessos['pk-'+pk]:null;
+ const confirmed=valid(access)&&!!access.confirmadoEm;
+ const dest=confirmed?access:point;
+ const name=a.nome&&a.nome!==a.id&&!/^LO-PN-\d+$/i.test(a.nome)?a.nome:type;
+ return <div key={a.id} className="item"><button type="button" aria-expanded={selected===a.id} onClick={()=>setSelected(selected===a.id?null:a.id)} style={{display:'flex',width:'100%',alignItems:'center',justifyContent:'space-between',gap:12,textAlign:'left',background:'transparent',color:'inherit',padding:0,border:0}}><span style={{minWidth:0}}><b style={{display:'block'}}>{name}</b><small style={{display:'block'}}>{a.linha} · {valid(a)?'GPS de origem':valid(point)?'GPS estimado':'GPS a verificar'}</small></span><b style={{whiteSpace:'nowrap',textAlign:'right',fontVariantNumeric:'tabular-nums'}}>{pk==null?'Sem PK':(pk/1000).toFixed(3).replace('.',',')}</b></button>
+ {selected===a.id&&<div style={{marginTop:10}}>{valid(point)?<AssetMap point={point} route={oeste?route:null}/>:<p>Localização indisponível: sem coordenadas ou calibração compatível.</p>}
+ {valid(dest)&&<><p>{confirmed?'Destino: acesso rodoviário confirmado.':'Destino: ponto do ativo, não é um acesso rodoviário validado.'}</p><div className="actions"><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+dest.lat+','+dest.lng}>Google Maps</a><a target="_blank" rel="noreferrer" href={'https://waze.com/ul?ll='+dest.lat+','+dest.lng+'&navigate=yes'}>Waze</a></div></>}</div>}</div>})}</div></main>;
 }
