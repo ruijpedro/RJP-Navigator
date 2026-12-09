@@ -1,3 +1,4 @@
+import bundledEDF from '../data/edf-oeste.json';
 import React,{useState,useEffect,useRef} from 'react';
 import L from 'leaflet';
 import {parsePK,validGPS,interpolatePK} from '../lib/rail.js';
@@ -28,7 +29,7 @@ export default function CentralInventory({rows=[],route,anchors=[],accessos={}})
  const [type,setType]=useState('PN'),[selected,setSelected]=useState(null);
  const [edf,setEDF]=useState(readEDF),[message,setMessage]=useState('');
  async function importEDF(e){try{const file=e.target.files?.[0];if(!file)return;const next=parseEDF(await file.text());localStorage.setItem(EDF_KEY,JSON.stringify(next));setEDF(next);setMessage(next.length+' edifícios importados neste dispositivo.')}catch(err){setMessage(err.message)}finally{e.target.value=''}}
- const merged=new Map(rows.map(a=>[a.id,a]));for(const a of edf)if(!merged.has(a.id))merged.set(a.id,a);
+ const merged=new Map(bundledEDF.map(a=>[a.id,a]));for(const a of edf)merged.set(a.id,a);for(const a of rows)merged.set(a.id,a);
  const list=[...merged.values()].filter(a=>a.tipo===type).sort((a,b)=>String(a.linha).localeCompare(String(b.linha),'pt')||(parsePK(a.pk)??Infinity)-(parsePK(b.pk)??Infinity));
  return <main className="card"><h2>Ativos ferroviários</h2><div className="actions">{[['EDF','Edifícios'],['PN','Passagens de nível']].map(([code,label])=><button key={code} type="button" aria-pressed={type===code} onClick={()=>{setType(code);setSelected(null)}} style={{opacity:type===code?1:0.65}}>{code} — {label}</button>)}</div>{type==='EDF'&&<details><summary>Importar edifícios (CSV privado)</summary><input type="file" accept=".csv,text/csv" onChange={importEDF}/><p>{message||'Exportar o separador Edificios da folha EDF_Oeste_DB em CSV. Os dados ficam neste dispositivo.'}</p></details>}<p>{list.length} ativos</p>{!list.length&&<p>Sem registos disponíveis nesta categoria.</p>}<div className="items">{list.map(a=>{
  const pk=parsePK(a.pk),oeste=a.linha==='Linha do Oeste';
