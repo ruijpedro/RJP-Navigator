@@ -1,0 +1,2144 @@
+[
+  {
+    "id": "EDF-5080",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,338",
+    "nome": "SABUGO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8458",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,349",
+    "nome": "SABUGO · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5081",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,354",
+    "nome": "SABUGO · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5082",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,358",
+    "nome": "SABUGO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5083",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,365",
+    "nome": "SABUGO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5085",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,378",
+    "nome": "SABUGO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5086",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,421",
+    "nome": "SABUGO · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5087",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,705",
+    "nome": "SABUGO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-9037",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "25,715",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-9034",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,890",
+    "nome": "PEDRA FURADA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-9035",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,890",
+    "nome": "PEDRA FURADA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-9036",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,895",
+    "nome": "PEDRA FURADA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5089",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,903",
+    "nome": "PEDRA FURADA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5090",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,930",
+    "nome": "PEDRA FURADA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5091",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "29,970",
+    "nome": "PEDRA FURADA · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5092",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "30,100",
+    "nome": "PEDRA FURADA · Armazém de materiais",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5093",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "30,173",
+    "nome": "PEDRA FURADA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8459",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "30,895",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5094",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "30,901",
+    "nome": "PEDRA FURADA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5096",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "33,195",
+    "nome": "MAFRA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5097",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "33,212",
+    "nome": "MAFRA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5098",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "33,213",
+    "nome": "MAFRA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5099",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "33,252",
+    "nome": "MAFRA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5101",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "35,574",
+    "nome": "ALCAINCA MOINHOS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8460",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "35,595",
+    "nome": "ALCAINCA MOINHOS · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5102",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,275",
+    "nome": "MALVEIRA · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5104",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,314",
+    "nome": "MALVEIRA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5105",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,335",
+    "nome": "MALVEIRA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5106",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,368",
+    "nome": "MALVEIRA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5107",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,372",
+    "nome": "MALVEIRA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8461",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,385",
+    "nome": "MALVEIRA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5108",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "38,712",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8462",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "41,701",
+    "nome": "JERUMELO · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8463",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "41,704",
+    "nome": "JERUMELO · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5112",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "41,750",
+    "nome": "JERUMELO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5116",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "45,798",
+    "nome": "SAPATARIA · Passageiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8464",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "45,870",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8465",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "45,873",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8466",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "47,940",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8467",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "47,943",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8468",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "47,985",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5120",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,107",
+    "nome": "Dormitórios",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5121",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,108",
+    "nome": "Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5122",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,118",
+    "nome": "PERO NEGRO · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5123",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,171",
+    "nome": "PERO NEGRO · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5124",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,214",
+    "nome": "PERO NEGRO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5125",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,215",
+    "nome": "PERO NEGRO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5126",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "48,263",
+    "nome": "PERO NEGRO · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8469",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "50,527",
+    "nome": "ZIBREIRA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8470",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "50,530",
+    "nome": "ZIBREIRA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5127",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "50,549",
+    "nome": "ZIBREIRA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5128",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "52,507",
+    "nome": "FELITEIRA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5129",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "52,536",
+    "nome": "FELITEIRA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8471",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "54,790",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8472",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "54,793",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8473",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "54,870",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5132",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "54,950",
+    "nome": "DOIS PORTOS · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5133",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "54,990",
+    "nome": "DOIS PORTOS · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5134",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,015",
+    "nome": "DOIS PORTOS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5135",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,017",
+    "nome": "DOIS PORTOS · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5136",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,019",
+    "nome": "DOIS PORTOS · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5137",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,118",
+    "nome": "DOIS PORTOS · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5138",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,150",
+    "nome": "DOIS PORTOS · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8474",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "55,350",
+    "nome": "DOIS PORTOS · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5139",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "58,935",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8475",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "58,936",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5140",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "59,310",
+    "nome": "RUNA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5141",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "59,311",
+    "nome": "RUNA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5142",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "59,363",
+    "nome": "RUNA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8476",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "63,705",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5149",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,055",
+    "nome": "TORRES VEDRAS · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5150",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,069",
+    "nome": "TORRES VEDRAS · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5151",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,080",
+    "nome": "TORRES VEDRAS · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8477",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,102",
+    "nome": "TORRES VEDRAS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5152",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,103",
+    "nome": "TORRES VEDRAS · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5153",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,125",
+    "nome": "TORRES VEDRAS · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8478",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,150",
+    "nome": "TORRES VEDRAS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5154",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,157",
+    "nome": "TORRES VEDRAS · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5155",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,158",
+    "nome": "TORRES VEDRAS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5156",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,197",
+    "nome": "TORRES VEDRAS · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5157",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,217",
+    "nome": "TORRES VEDRAS · Administrativos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5158",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "64,230",
+    "nome": "TORRES VEDRAS · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8479",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "71,205",
+    "nome": "RAMALHAL · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5159",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "71,209",
+    "nome": "RAMALHAL · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5160",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "71,236",
+    "nome": "RAMALHAL · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5161",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "71,237",
+    "nome": "RAMALHAL · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5164",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "78,167",
+    "nome": "OUTEIRO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5165",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "78,168",
+    "nome": "OUTEIRO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5166",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "78,361",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8480",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "81,975",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5168",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "81,976",
+    "nome": "CAMARAO · Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8481",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "81,977",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8482",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "82,840",
+    "nome": "CAMARÃO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5169",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "86,480",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5170",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "86,491",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8483",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "86,998",
+    "nome": "BOMBARRAL · Oficinas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5172",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,148",
+    "nome": "BOMBARRAL · Posto manutenção",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5173",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,192",
+    "nome": "BOMBARRAL · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5174",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,207",
+    "nome": "BOMBARRAL · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5175",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,208",
+    "nome": "BOMBARRAL · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5176",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,210",
+    "nome": "BOMBARRAL · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5177",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,260",
+    "nome": "BOMBARRAL · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5178",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,261",
+    "nome": "BOMBARRAL · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5179",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "87,289",
+    "nome": "BOMBARRAL · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5180",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "90,823",
+    "nome": "PAUL · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8484",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "90,837",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8485",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "90,840",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5181",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "90,867",
+    "nome": "PAUL · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5182",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "90,885",
+    "nome": "PAUL · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5183",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "92,040",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8486",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "92,050",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8487",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,105",
+    "nome": "SÃO MAMEDE · Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8488",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,108",
+    "nome": "SÃO MAMEDE · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8489",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,110",
+    "nome": "SÃO MAMEDE · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5184",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,305",
+    "nome": "SAO MAMEDE · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5185",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,368",
+    "nome": "SAO MAMEDE · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5186",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "94,369",
+    "nome": "SAO MAMEDE · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5187",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "97,110",
+    "nome": "DAGORDA PENICHE · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5188",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "99,540",
+    "nome": "OBIDOS · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5189",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "99,596",
+    "nome": "OBIDOS · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5190",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "99,597",
+    "nome": "OBIDOS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5191",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "99,625",
+    "nome": "OBIDOS · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8490",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "99,713",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5194",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "104,881",
+    "nome": "CALDAS DA RAINHA · Dormitórios",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5195",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "104,910",
+    "nome": "CALDAS DA RAINHA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5196",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "104,915",
+    "nome": "CALDAS DA RAINHA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5197",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "104,946",
+    "nome": "CALDAS DA RAINHA · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5199",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "104,976",
+    "nome": "CALDAS DA RAINHA · Edifícios sociais",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5200",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,011",
+    "nome": "CALDAS DA RAINHA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5201",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,013",
+    "nome": "CALDAS DA RAINHA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5202",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,013",
+    "nome": "CALDAS DA RAINHA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8390",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,015",
+    "nome": "CALDAS DA RAINHA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5203",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,055",
+    "nome": "CALDAS DA RAINHA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5205",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,068",
+    "nome": "CALDAS DA RAINHA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5204",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,068",
+    "nome": "CALDAS DA RAINHA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5206",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,080",
+    "nome": "CALDAS DA RAINHA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5207",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,144",
+    "nome": "CALDAS DA RAINHA · Posto manutenção",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5208",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,160",
+    "nome": "CALDAS DA RAINHA · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5209",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,219",
+    "nome": "CALDAS DA RAINHA · Depósitos de gasóleo",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5210",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,230",
+    "nome": "CALDAS DA RAINHA · Posto manutenção",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5211",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,330",
+    "nome": "CALDAS DA RAINHA · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5212",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "105,338",
+    "nome": "CALDAS DA RAINHA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5216",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "106,190",
+    "nome": "Posto manutenção",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5218",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "106,199",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5219",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "106,215",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5220",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "108,360",
+    "nome": "CAMPO SERRA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8491",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "108,420",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8492",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "112,270",
+    "nome": "BOURO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5222",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "114,770",
+    "nome": "SALIR DO PORTO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8493",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "114,801",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8494",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "114,804",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8495",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "114,817",
+    "nome": "Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5223",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "114,821",
+    "nome": "SALIR DO PORTO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5224",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,770",
+    "nome": "S MARTINHO · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5225",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,800",
+    "nome": "S MARTINHO · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5226",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,805",
+    "nome": "S MARTINHO · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5227",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,825",
+    "nome": "S MARTINHO · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5228",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,826",
+    "nome": "S MARTINHO · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5229",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "116,850",
+    "nome": "S MARTINHO · Armazéns",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5231",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,031",
+    "nome": "S MARTINHO · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8496",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,061",
+    "nome": "SÃO MARTINHO DO PORTO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5234",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,085",
+    "nome": "S MARTINHO · Posto manutenção",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5235",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,087",
+    "nome": "S MARTINHO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5236",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,088",
+    "nome": "S MARTINHO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5237",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,115",
+    "nome": "S MARTINHO · Administrativos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5238",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,119",
+    "nome": "S MARTINHO · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5239",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,135",
+    "nome": "S MARTINHO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5240",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,192",
+    "nome": "S MARTINHO · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8497",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,285",
+    "nome": "SÃO MARTINHO DO PORTO · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5252",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,290",
+    "nome": "S MARTINHO · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5253",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "117,683",
+    "nome": "Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5254",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "122,020",
+    "nome": "MOUCHINHA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8498",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "122,075",
+    "nome": "MOUCHINHA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5258",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "122,084",
+    "nome": "MOUCHINHA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8499",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "125,465",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5262",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "125,690",
+    "nome": "CELA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5263",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "125,735",
+    "nome": "CELA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5264",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "125,770",
+    "nome": "CELA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8500",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,535",
+    "nome": "VALADO · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8448",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,590",
+    "nome": "VALADO · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5273",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,617",
+    "nome": "VALADO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5274",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,618",
+    "nome": "VALADO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8501",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,630",
+    "nome": "VALADO · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8502",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,640",
+    "nome": "VALADO · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5276",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "130,724",
+    "nome": "VALADO · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8503",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "135,755",
+    "nome": "FANHAIS · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5278",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "135,761",
+    "nome": "FANHAIS · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5279",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "135,776",
+    "nome": "FANHAIS · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8504",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "135,835",
+    "nome": "FANHAIS · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5282",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "136,385",
+    "nome": "FANHAIS · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8505",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "139,360",
+    "nome": "PATAIAS · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8506",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "139,480",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5288",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "144,581",
+    "nome": "MARTINGANCA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8507",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "144,645",
+    "nome": "MARTINGANÇA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5289",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "144,674",
+    "nome": "MARTINGANCA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5290",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "144,696",
+    "nome": "MARTINGANCA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5291",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "144,727",
+    "nome": "MARTINGANCA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8508",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,560",
+    "nome": "MARINHA GRANDE · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8509",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,561",
+    "nome": "MARINHA GRANDE · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5293",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,597",
+    "nome": "MARINHA GRANDE · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5294",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,666",
+    "nome": "MARINHA GRANDE · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5295",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,685",
+    "nome": "MARINHA GRANDE · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5296",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,695",
+    "nome": "MARINHA GRANDE · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8511",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,707",
+    "nome": "MARINHA GRANDE · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5297",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,719",
+    "nome": "MARINHA GRANDE · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5298",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,746",
+    "nome": "MARINHA GRANDE · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5299",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,776",
+    "nome": "MARINHA GRANDE · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8510",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,854",
+    "nome": "MARINHA GRANDE · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5302",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,870",
+    "nome": "MARINHA GRANDE · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5304",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,885",
+    "nome": "MARINHA GRANDE · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5306",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "150,911",
+    "nome": "MARINHA GRANDE · Dormitórios",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5319",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,431",
+    "nome": "LEIRIA · Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5320",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,434",
+    "nome": "LEIRIA · Abrigo guarda de PN",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8512",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,438",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8513",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,499",
+    "nome": "Agulheiros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5322",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,555",
+    "nome": "LEIRIA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5323",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,565",
+    "nome": "LEIRIA · Depósitos de água",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5324",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,566",
+    "nome": "LEIRIA · Habitações de pessoal",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5326",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,591",
+    "nome": "LEIRIA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5330",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,690",
+    "nome": "LEIRIA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8514",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,691",
+    "nome": "LEIRIA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5331",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,691",
+    "nome": "LEIRIA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5332",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "160,778",
+    "nome": "LEIRIA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8515",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "165,355",
+    "nome": "REGUEIRA DE PONTES · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8516",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "168,889",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8518",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "170,430",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8519",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "172,215",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5350",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "172,625",
+    "nome": "MONTE REAL · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5364",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "177,763",
+    "nome": "MONTE REDONDO · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5365",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "177,776",
+    "nome": "MONTE REDONDO · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8520",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "178,126",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5375",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,068",
+    "nome": "GUIA · Arrecadações",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5376",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,096",
+    "nome": "GUIA · Sanitários públicos",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5377",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,120",
+    "nome": "GUIA · Utilização múltipla",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5378",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,121",
+    "nome": "GUIA · Cobertura das plataformas",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5379",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,150",
+    "nome": "GUIA · Outros",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-5380",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "184,162",
+    "nome": "GUIA · Cais coberto",
+    "lat": null,
+    "lng": null
+  },
+  {
+    "id": "EDF-8521",
+    "tipo": "EDF",
+    "linha": "Linha do Oeste",
+    "pk": "187,860",
+    "nome": "Outros",
+    "lat": null,
+    "lng": null
+  }
+]
