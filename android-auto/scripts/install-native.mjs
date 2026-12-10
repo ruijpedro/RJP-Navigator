@@ -63,3 +63,10 @@ writeFileSync(manifest,xml);
 const xmlDir=join(root,'res/xml');mkdirSync(xmlDir,{recursive:true});
 writeFileSync(join(xmlDir,'automotive_app_desc.xml'),`<?xml version="1.0" encoding="utf-8"?>\n<automotiveApp><uses name="template" /></automotiveApp>\n`);
 console.log('Android Auto POI instalado (beta paralela, assinatura debug, app id com sufixo .autobeta)');
+
+// Native offline inventory; repair:data must run before this step.
+const inventoryDir=join(root,'assets/rjp-inventory');mkdirSync(inventoryDir,{recursive:true});
+copyFileSync('src/data/edf-oeste.json',join(inventoryDir,'EDF.json'));
+const {passagensNivelLinhaOeste}=await import('../../src/data/passagensNivel.js');
+assert(passagensNivelLinhaOeste.length===103,'Expected restored 103 PN before native packaging');
+writeFileSync(join(inventoryDir,'PN.json'),JSON.stringify(passagensNivelLinhaOeste.map(({pk,nome})=>({pk,nome}))));
