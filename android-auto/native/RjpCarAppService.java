@@ -58,11 +58,67 @@ public final class RjpCarAppService extends CarAppService {
             @NonNull
             @Override
             public Screen onCreateScreen(@NonNull Intent intent) {
-                return new AccessScreen(getCarContext());
+                return new HomeScreen(getCarContext());
             }
         };
     }
 
+
+    private static JSONArray inventory(CarContext c, String type) {
+        try (java.io.InputStream in = c.getAssets().open("rjp-inventory/"+type+".json")) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n=in.read(buf))!=-1) out.write(buf,0,n);
+            return new JSONArray(out.toString("UTF-8"));
+        } catch(Exception e) { return new JSONArray(); }
+    }
+    private static final class HomeScreen extends Screen {
+        HomeScreen(CarContext c){super(c);}
+        @NonNull @Override public Template onGetTemplate(){
+            ItemList.Builder b=new ItemList.Builder();
+            b.addItem(new Row.Builder().setTitle("Edifícios").addText("Consultar por PK ou designação").setOnClickListener(()->getScreenManager().push(new InventoryScreen(getCarContext(),"EDF"))).build());
+            b.addItem(new Row.Builder().setTitle("Passagens de nível").addText("Consultar por PK").setOnClickListener(()->getScreenManager().push(new InventoryScreen(getCarContext(),"PN"))).build());
+            b.addItem(new Row.Builder().setTitle("Acessos rodoviários").addText("Navegar para acessos confirmados").setOnClickListener(()->getScreenManager().push(new AccessScreen(getCarContext()))).build());
+            b.addItem(new Row.Builder().setTitle("Pesquisar acesso").setOnClickListener(()->getScreenManager().push(new AccessSearchScreen(getCarContext()))).build());
+            return new ListTemplate.Builder().setHeader(new Header.Builder().setTitle("RJP Navigator Auto").setStartHeaderAction(Action.APP_ICON).build()).setSingleList(b.build()).build();
+        }
+    }
+    private static final class InventoryScreen extends Screen {
+        private final String type; private final JSONArray data; private String query="";
+        InventoryScreen(CarContext c,String type){super(c);this.type=type;data=inventory(c,type);}
+        @NonNull @Override public Template onGetTemplate(){
+            ItemList.Builder b=new ItemList.Builder();
+            int limit=getCarContext().getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST);
+            int count=0;
+            for(int i=0;i<data.length()&&count<limit;i++){
+                JSONObject a=data.optJSONObject(i);if(a==null)continue;
+                String pk=a.optString("pk","").replace('+',',').replace('.',',');
+                String name=a.optString("nome",type);
+                if(!(pk+" "+name).toLowerCase(Locale.ROOT).contains(query))continue;
+                b.addItem(new Row.Builder().setTitle(type+" · PK "+pk).addText(name).setOnClickListener(()->getScreenManager().push(new AssetDetailScreen(getCarContext(),pk,name))).build());count++;
+            }
+            b.setNoItemsMessage("Sem ativos correspondentes");
+            return new SearchTemplate.Builder(new SearchTemplate.SearchCallback(){
+                @Override public void onSearchTextChanged(@NonNull String text){query=text.trim().toLowerCase(Locale.ROOT).replace('+',',').replace('.',',');invalidate();}
+                @Override public void onSearchSubmitted(@NonNull String text){onSearchTextChanged(text);}
+            }).setHeaderAction(Action.BACK).setSearchHint(type+" · PK ou nome").setInitialSearchText(query).setItemList(b.build()).build();
+        }
+    }
+    private static final class AssetDetailScreen extends Screen {
+        private final String pk,name;
+        AssetDetailScreen(CarContext c,String pk,String name){super(c);this.pk=pk;this.name=name;}
+        @NonNull @Override public Template onGetTemplate(){
+            MessageTemplate.Builder b=new MessageTemplate.Builder(name+" · Linha do Oeste · PK "+pk).setHeader(new Header.Builder().setTitle("Ativo ferroviário").setStartHeaderAction(Action.BACK).build());
+            for(Access a:readConfirmed(getCarContext())){
+                if(a.title.replace('+',',').replace('.',',').equals("Linha do Oeste · PK "+pk)){
+                    b.addAction(new Action.Builder().setTitle("Navegar").setOnClickListener(()->{
+                        try{getCarContext().startCarApp(new Intent(CarContext.ACTION_NAVIGATE,Uri.parse(String.format(Locale.US,"geo:0,0?q=%.7f,%.7f",a.lat,a.lng))));}catch(Exception e){androidx.car.app.CarToast.makeText(getCarContext(),"Navegação indisponível",androidx.car.app.CarToast.LENGTH_SHORT).show();}
+                    }).build());return b.build();
+                }
+            }
+            return new MessageTemplate.Builder(name+" · PK "+pk+" · Sem acesso rodoviário confirmado").setHeader(new Header.Builder().setTitle("Ativo ferroviário").setStartHeaderAction(Action.BACK).build()).build();
+        }
+    }
     private static final class Access {
         final String title, subtitle;
         final double lat, lng;
@@ -183,7 +239,7 @@ public final class RjpCarAppService extends CarAppService {
                     "Ainda não existem acessos rodoviários confirmados. Os acessos guardados ficam disponíveis offline."
                 ).setHeader(new Header.Builder()
                         .setTitle("RJP Navigator Auto")
-                        .setStartHeaderAction(Action.APP_ICON).build()).build();
+                        .setStartHeaderAction(Action.BACK).build()).build();
             }
             ItemList.Builder list = new ItemList.Builder();
             int limit = getCarContext().getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST);
@@ -203,8 +259,8 @@ public final class RjpCarAppService extends CarAppService {
             }
             return new ListTemplate.Builder()
                     .setHeader(new Header.Builder()
-                            .setTitle("RJP Navigator Auto")
-                            .setStartHeaderAction(Action.APP_ICON).build())
+                            .setTitle("Acessos rodoviários")
+                            .setStartHeaderAction(Action.BACK).build())
                     .addAction(new Action.Builder().setTitle("Pesquisar").setOnClickListener(() ->
                         getScreenManager().push(new AccessSearchScreen(getCarContext()))).build())
                     .setSingleList(list.build())
