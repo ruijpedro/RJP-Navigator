@@ -72,10 +72,48 @@ public final class RjpCarAppService extends CarAppService {
             return new JSONArray(out.toString("UTF-8"));
         } catch(Exception e) { return new JSONArray(); }
     }
+
+    private static final class PositionScreen extends Screen {
+        private Location fix;
+        private LocationManager manager;
+        private boolean running;
+        private final LocationListener listener = value -> {fix=value;invalidate();};
+        PositionScreen(CarContext c){
+            super(c);
+            getLifecycle().addObserver(new DefaultLifecycleObserver(){
+                @Override public void onStart(@NonNull LifecycleOwner owner){running=true;start();}
+                @Override public void onStop(@NonNull LifecycleOwner owner){running=false;if(manager!=null)manager.removeUpdates(listener);}
+            });
+        }
+        private boolean allowed(){
+            CarContext c=getCarContext();
+            return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
+                c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+        }
+        private void start(){
+            if(!running||!allowed())return;
+            manager=(LocationManager)getCarContext().getSystemService(Context.LOCATION_SERVICE);
+            if(manager==null)return;
+            manager.removeUpdates(listener);
+            for(String provider:new String[]{LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER}){
+                try{if(manager.isProviderEnabled(provider))manager.requestLocationUpdates(provider,5000L,15f,listener,Looper.getMainLooper());}catch(RuntimeException ignored){}
+            }
+            invalidate();
+        }
+        @NonNull @Override public Template onGetTemplate(){
+            String message=!allowed()?"Autoriza a localização para consultar a posição.":fix==null?"A aguardar posição GPS.":"GPS: "+String.format(Locale.US,"%.6f, %.6f",fix.getLatitude(),fix.getLongitude())+" · precisão ±"+Math.round(fix.getAccuracy())+" m";
+            if(fix!=null&&android.os.SystemClock.elapsedRealtimeNanos()-fix.getElapsedRealtimeNanos()>30000000000L)message="Posição antiga. A aguardar novo sinal GPS.";
+            MessageTemplate.Builder b=new MessageTemplate.Builder(message).setHeader(new Header.Builder().setTitle("Posição atual").setStartHeaderAction(Action.BACK).build());
+            if(!allowed())b.addAction(new Action.Builder().setTitle("Autorizar GPS").setOnClickListener(()->getCarContext().requestPermissions(java.util.Arrays.asList(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION),(granted,rejected)->{start();invalidate();})).build());
+            else b.addAction(new Action.Builder().setTitle("Atualizar").setOnClickListener(()->{fix=null;start();invalidate();}).build());
+            return b.build();
+        }
+    }
     private static final class HomeScreen extends Screen {
         HomeScreen(CarContext c){super(c);}
         @NonNull @Override public Template onGetTemplate(){
             ItemList.Builder b=new ItemList.Builder();
+            b.addItem(new Row.Builder().setTitle("Posição atual").addText("GPS do dispositivo").setOnClickListener(()->getScreenManager().push(new PositionScreen(getCarContext()))).build());
             b.addItem(new Row.Builder().setTitle("Edifícios").addText("Consultar por PK ou designação").setOnClickListener(()->getScreenManager().push(new InventoryScreen(getCarContext(),"EDF"))).build());
             b.addItem(new Row.Builder().setTitle("Passagens de nível").addText("Consultar por PK").setOnClickListener(()->getScreenManager().push(new InventoryScreen(getCarContext(),"PN"))).build());
             b.addItem(new Row.Builder().setTitle("Acessos rodoviários").addText("Navegar para acessos confirmados").setOnClickListener(()->getScreenManager().push(new AccessScreen(getCarContext()))).build());
