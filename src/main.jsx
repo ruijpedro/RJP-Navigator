@@ -1,3 +1,4 @@
+import bundledEDF from './data/edf-oeste.json';
 import {mergeControlPoints} from './lib/control-points.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -184,7 +185,7 @@ function App(){
  const goToDetectedLine=()=>{if(nearestGPS?.nearest&&!nearestGPS.transitionPending&&!nearestGPS.ambiguous){setNationalFocus(nearestGPS.nearest.line);setTab('nacional');}};
  const [form,setForm]=useState({categoria:'Passagem de Nível',nome:'',pk:'',localidade:'',concelho:'',freguesia:'',observacoes:''});
  const importRef=useRef(null),jsonRef=useRef(null);
- const base=useMemo(()=>[...getBase(),...extras.map((x,i)=>({...x,key:x.key||`extra-${i}`,titulo:x.nome||x.pk||'Local registado'}))], [extras]);
+ const base=useMemo(()=>[...getBase(),...bundledEDF.map(a=>({...a,key:a.id,titulo:a.nome,categoria:'Edifício'})),...extras.map((x,i)=>({...x,key:x.key||`extra-${i}`,titulo:x.nome||x.pk||'Local registado'}))], [extras]);
  const gpsAnchors=useMemo(()=>{
   if(!route)return [];
   return base.filter(a=>parsePK(pkAtivos[a.key]||a.pk)!=null&&gpsAtivos[a.key]&&gpsAtivos[a.key].origin!=='manual'&&validGPS(gpsAtivos[a.key].lat,gpsAtivos[a.key].lng)).map(a=>{
@@ -231,7 +232,7 @@ function App(){
   const filter=tipo==='todos'||a.categoria===tipo;
   const text=[a.titulo,a.nome,a.pk,a.localidade,a.concelho,a.freguesia].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const search=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  return visible&&filter&&text.includes(search);
+  return visible&&filter&&(text.replace(/(\d)[+,.](?=\d{3}\b)/g,'$1').includes(search.replace(/(\d)[+,.](?=\d{3}\b)/g,'$1')));
  }).sort((a,b)=>(parsePK(a.pk)??Number.MAX_SAFE_INTEGER)-(parsePK(b.pk)??Number.MAX_SAFE_INTEGER)),[assets,q,tipo,tab]);
  const selected=indexed.get(selKey)||null;const current=selected&&filtered.some(a=>a.key===selKey)?selected:filtered[0]||null;
  const access=current?accessos[current.key]:null;
@@ -250,6 +251,7 @@ function App(){
  }
 
  function setSelection(key){setSelKey(key);}
+ function localizarPesquisa(){const pk=parsePK(q.trim());const target=current;const val=pk!=null&&/^\d{1,3}[+,.]\d{3}$/.test(q.trim())?pk:parsePK(target?.pk);if(val==null){setNotice('Seleciona um ativo ou introduz um PK válido.');return;}if(target&&parsePK(target.pk)===val)setSelKey(target.key);setPkBusca(formatPK(val));setConsulta(val);setRoadResult(null);setRoadError('');setRoadChoice('');setIdentified(null);if(tab!=='mapa')setTab('mapa');}
  async function obterGPS(){try{
   let pos;
   if(window.Capacitor?.isNativePlatform?.()){
@@ -393,28 +395,14 @@ function App(){
   </main>}
   {['locais','pn','km','mapa'].includes(tab)&&<main className={tab==='mapa'?'map-layout':'layout'}>
    <aside className="card list"><div className="filters"><input aria-label="Pesquisar locais" placeholder="Pesquisar por PK, nome, concelho..." value={q} onChange={e=>setQ(e.target.value)}/>
-    <select aria-label="Filtrar categoria" value={tipo} onChange={e=>setTipo(e.target.value)}>{[['todos','Todos'],['Passagem de Nível','Passagens de nível'],['Estação/Apeadeiro','Estações/Apeadeiros'],['Edifício','Edifícios'],['Marco Quilométrico','PK/Km']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></div>
+    <select aria-label="Filtrar categoria" value={tipo} onChange={e=>setTipo(e.target.value)}>{[['todos','Todos'],['Passagem de Nível','Passagens de nível'],['Estação/Apeadeiro','Estações/Apeadeiros'],['Edifício','Edifícios'],['Marco Quilométrico','PK/Km']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select><button type="button" onClick={localizarPesquisa}>Localizar</button></div>
     <small className="muted">{filtered.length} registos · {countConfirmed} GPS de campo</small>
     <div className="items">{filtered.map(a=><button className={`item ${current?.key===a.key?'selected':''}`} key={a.key} onClick={()=>setSelection(a.key)}><strong>{a.titulo}</strong><span>{a.pk||'PK por indicar'} · {a.gpsStatus==='Estimado pelo traçado'?'◌ estimado':a.gpsStatus==='Confirmado no terreno'?'✓ confirmado':a.gpsStatus?.startsWith('OSM')?'◇ OSM':a.gpsStatus==='GPS de origem'?'GPS original':'sem GPS'}</span></button>)}</div>
    </aside>
    <section className="right-col">
-    {tab==='mapa'&&<section className="card map-card"><div className="map-head"><div><h2>Mapa da Linha do Oeste</h2><p>PK 21+191 — 191+191 · carregamento automático, sem importar ficheiros</p><p className="map-preload-status">{preloadStatus}{loadingOSM?' · a atualizar dados...':''}</p></div><a href={railMap(isPositioned(current)?current:REF_START)} target="_blank" rel="noreferrer" className="secondary-action">Mapa ferroviário externo ↗</a></div>
-      <Mapa assets={assets} route={route} selected={selectedOnMap} onSelect={setSelection} onTrackPick={onTrackPick} identifiedPoint={identified} roadAccess={chosenRoad} railTarget={consulta!==null?consultPoint:null}/>
-      {identified&&<div className="identify-box" aria-live="polite">
-       <div className="identify-heading"><h3>Ponto identificado na Linha do Oeste</h3><button type="button" className="identify-close" onClick={()=>{setIdentified(null);setAdmin(null);}}>Fechar ×</button></div>
-       <strong className="identify-pk">PK {identified.pkLabel}</strong>
-       <dl><dt>Coordenadas (WGS84)</dt><dd>{identified.lat.toFixed(7)}, {identified.lng.toFixed(7)}</dd>
-        <dt>Freguesia</dt><dd>{admin?.freguesia|| (adminLoading?'A consultar…':'Não disponível')}</dd>
-        <dt>Concelho</dt><dd>{admin?.concelho|| (adminLoading?'A consultar…':'Não disponível')}</dd>
-        <dt>Distrito</dt><dd>{admin?.distrito|| (adminLoading?'A consultar…':'Não disponível')}</dd>
-        <dt>Localidade</dt><dd>{admin?.localidade|| (adminLoading?'A consultar…':'Não disponível')}</dd></dl>
-       {adminError&&<p className="warning">{adminError} Podes continuar a usar o PK e o GPS.</p>}
-       <p className="footnote">O PK é <b>estimado ao longo do eixo cartografado</b>, calibrado pelas referências disponíveis, e não certificado pela IP. Os dados administrativos vêm do OpenStreetMap/Nominatim e precisam de internet na primeira consulta.</p>
-       <div className="actions"><button onClick={()=>{setPkBusca(identified.pkLabel);setConsulta(identified.pk);setRoadResult(null);setRoadError('');}}>Encontrar acesso rodoviário</button><a href={pointMaps(identified)} target="_blank" rel="noreferrer">Abrir no Google Maps</a><a href={railMap(identified)} target="_blank" rel="noreferrer">Ver mapa ferroviário</a></div>
-      </div>}
-      {consulta!==null&&<div className="result-box"><h3>PK {formatPK(consulta)} — estrada mais próxima</h3><p>{pkSearchStatus}</p>
+    {tab==='mapa'&&consulta!==null&&<section className="card">      <div className="result-box"><h3>{current&&parsePK(current.pk)===consulta?current.titulo+" · ":""}PK {formatPK(consulta)}</h3><p>{pkSearchStatus}</p>
        {consultPoint?<p><b>Ponto ferroviário:</b> {Number(consultPoint.lat).toFixed(7)}, {Number(consultPoint.lng).toFixed(7)} <a href={pointMaps(consultPoint)} target="_blank" rel="noreferrer">Ver eixo no Google Maps</a></p>:<p>A obter coordenada ferroviária. Sem eixo válido não inventamos coordenadas.</p>}
-       {confirmedAccess&&<div className="road-confirmed"><strong>Acesso validado por ti para este PK</strong><p>{coord(confirmedAccess)} · {confirmedAccess.nota||'Sem notas'}</p><a href={routeMaps(confirmedAccess)} target="_blank" rel="noreferrer">Navegar para acesso validado</a></div>}
+       {confirmedAccess&&<div className="road-confirmed"><strong>Acesso validado por ti para este PK</strong><p>{coord(confirmedAccess)} · {confirmedAccess.nota||'Sem notas'}</p><div className="actions"><a href={routeMaps(confirmedAccess)} target="_blank" rel="noreferrer">Google Maps</a><a href={waze(confirmedAccess)} target="_blank" rel="noreferrer">Waze</a></div></div>}
        {consultPoint&&<div className="road-result"><h3>Acesso rodoviário sugerido</h3>
         {accessLoading?<p>A procurar a estrada mais próxima e os tempos de condução...</p>:null}
         {roadError?<p className="warning">{roadError} <button type="button" onClick={()=>localizarAcesso(consultPoint)}>Tentar novamente</button></p>:null}
@@ -430,6 +418,20 @@ function App(){
         </>}
         {!accessLoading&&!chosenRoad&&!roadError&&<button type="button" onClick={()=>localizarAcesso(consultPoint)}>Encontrar estrada mais próxima</button>}
        </div>}
+      </div></section>}
+    {tab==='mapa'&&<section className="card map-card"><div className="map-head"><div><h2>Mapa da Linha do Oeste</h2><p>PK 21+191 — 191+191 · carregamento automático, sem importar ficheiros</p><p className="map-preload-status">{preloadStatus}{loadingOSM?' · a atualizar dados...':''}</p></div><a href={railMap(isPositioned(current)?current:REF_START)} target="_blank" rel="noreferrer" className="secondary-action">Mapa ferroviário externo ↗</a></div>
+      <Mapa assets={assets} route={route} selected={selectedOnMap} onSelect={setSelection} onTrackPick={onTrackPick} identifiedPoint={identified} roadAccess={chosenRoad} railTarget={consulta!==null?consultPoint:null}/>
+      {identified&&<div className="identify-box" aria-live="polite">
+       <div className="identify-heading"><h3>Ponto identificado na Linha do Oeste</h3><button type="button" className="identify-close" onClick={()=>{setIdentified(null);setAdmin(null);}}>Fechar ×</button></div>
+       <strong className="identify-pk">PK {identified.pkLabel}</strong>
+       <dl><dt>Coordenadas (WGS84)</dt><dd>{identified.lat.toFixed(7)}, {identified.lng.toFixed(7)}</dd>
+        <dt>Freguesia</dt><dd>{admin?.freguesia|| (adminLoading?'A consultar…':'Não disponível')}</dd>
+        <dt>Concelho</dt><dd>{admin?.concelho|| (adminLoading?'A consultar…':'Não disponível')}</dd>
+        <dt>Distrito</dt><dd>{admin?.distrito|| (adminLoading?'A consultar…':'Não disponível')}</dd>
+        <dt>Localidade</dt><dd>{admin?.localidade|| (adminLoading?'A consultar…':'Não disponível')}</dd></dl>
+       {adminError&&<p className="warning">{adminError} Podes continuar a usar o PK e o GPS.</p>}
+       <p className="footnote">O PK é <b>estimado ao longo do eixo cartografado</b>, calibrado pelas referências disponíveis, e não certificado pela IP. Os dados administrativos vêm do OpenStreetMap/Nominatim e precisam de internet na primeira consulta.</p>
+       <div className="actions"><button onClick={()=>{setPkBusca(identified.pkLabel);setConsulta(identified.pk);setRoadResult(null);setRoadError('');}}>Encontrar acesso rodoviário</button><a href={pointMaps(identified)} target="_blank" rel="noreferrer">Abrir no Google Maps</a><a href={railMap(identified)} target="_blank" rel="noreferrer">Ver mapa ferroviário</a></div>
       </div>}
       <div className="map-tools"><button disabled={loadingOSM} onClick={()=>atualizarCartografia()}>{loadingOSM?'A descarregar cartografia...':'Recarregar dados OSM'}</button><label className="file-action">Importar traçado (GeoJSON)<input ref={importRef} type="file" accept=".geojson,.json,application/geo+json,application/json" onChange={e=>importarTracado(e.target.files?.[0])}/></label>
        <button onClick={exportarKML}>Exportar KML</button><button onClick={exportarCSV}>Exportar CSV com PN/EDF</button><a href="https://www.google.com/mymaps" target="_blank" rel="noreferrer">Abrir Google My Maps ↗</a>
