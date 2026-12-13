@@ -66,7 +66,12 @@ console.log('Android Auto POI instalado (beta paralela, assinatura debug, app id
 
 // Native offline inventory; repair:data must run before this step.
 const inventoryDir=join(root,'assets/rjp-inventory');mkdirSync(inventoryDir,{recursive:true});
-copyFileSync('src/data/edf-oeste.json',join(inventoryDir,'EDF.json'));
+const {parsePK,interpolatePK,validGPS}=await import('../../src/lib/rail.js');
+const {verifyPreload}=await import('../../src/lib/preload.js');
+const preload=verifyPreload(JSON.parse(readFileSync('public/data/linha-oeste-preload.json','utf8')));
+assert(preload,'Invalid offline railway geometry');
+const locate=a=>{const p=validGPS(a.lat,a.lng)?{lat:Number(a.lat),lng:Number(a.lng)}:interpolatePK(parsePK(a.pk),preload.route);return {...a,lat:p?.lat??null,lng:p?.lng??null,estimated:!validGPS(a.lat,a.lng)}};
+writeFileSync(join(inventoryDir,'EDF.json'),JSON.stringify(JSON.parse(readFileSync('src/data/edf-oeste.json','utf8')).map(locate)));
 const {passagensNivelLinhaOeste}=await import('../../src/data/passagensNivel.js');
 assert(passagensNivelLinhaOeste.length===103,'Expected restored 103 PN before native packaging');
-writeFileSync(join(inventoryDir,'PN.json'),JSON.stringify(passagensNivelLinhaOeste.map(({pk,nome})=>({pk,nome}))));
+writeFileSync(join(inventoryDir,'PN.json'),JSON.stringify(passagensNivelLinhaOeste.map(({pk,nome,lat,lng})=>locate({pk,nome,lat,lng}))));
