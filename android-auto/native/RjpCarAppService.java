@@ -36,8 +36,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Android Auto POI. O alvo é SEMPRE um acesso rodoviário validado pelo utilizador,
- * nunca a coordenada do eixo ferroviário. A condução é delegada numa app de navegação.
+ * Android Auto POI. Preferir acesso rodoviário validado; coordenadas do ativo exigem aviso explícito. A condução é delegada numa app de navegação.
  */
 public final class RjpCarAppService extends CarAppService {
     @NonNull
@@ -133,7 +132,7 @@ public final class RjpCarAppService extends CarAppService {
                 String pk=a.optString("pk","").replace('+',',').replace('.',',');
                 String name=a.optString("nome",type);
                 if(!(pk+" "+name).toLowerCase(Locale.ROOT).contains(query))continue;
-                b.addItem(new Row.Builder().setTitle(type+" · PK "+pk).addText(name).setOnClickListener(()->getScreenManager().push(new AssetDetailScreen(getCarContext(),pk,name))).build());count++;
+                b.addItem(new Row.Builder().setTitle(type+" · PK "+pk).addText(name).setOnClickListener(()->{for(Access access:readConfirmed(getCarContext())){if(access.title.replace('+',',').replace('.',',').equals("Linha do Oeste · PK "+pk)){navigate(getCarContext(),access.lat,access.lng);return;}}getScreenManager().push(new AssetDetailScreen(getCarContext(),pk,name,a));}).build());count++;
             }
             b.setNoItemsMessage("Sem ativos correspondentes");
             return new SearchTemplate.Builder(new SearchTemplate.SearchCallback(){
@@ -143,8 +142,8 @@ public final class RjpCarAppService extends CarAppService {
         }
     }
     private static final class AssetDetailScreen extends Screen {
-        private final String pk,name;
-        AssetDetailScreen(CarContext c,String pk,String name){super(c);this.pk=pk;this.name=name;}
+        private final String pk,name; private final JSONObject asset;
+        AssetDetailScreen(CarContext c,String pk,String name,JSONObject asset){super(c);this.pk=pk;this.name=name;this.asset=asset;}
         @NonNull @Override public Template onGetTemplate(){
             MessageTemplate.Builder b=new MessageTemplate.Builder(name+" · Linha do Oeste · PK "+pk).setHeader(new Header.Builder().setTitle("Ativo ferroviário").setStartHeaderAction(Action.BACK).build());
             for(Access a:readConfirmed(getCarContext())){
@@ -154,8 +153,16 @@ public final class RjpCarAppService extends CarAppService {
                     }).build());return b.build();
                 }
             }
-            return new MessageTemplate.Builder(name+" · PK "+pk+" · Sem acesso rodoviário confirmado").setHeader(new Header.Builder().setTitle("Ativo ferroviário").setStartHeaderAction(Action.BACK).build()).build();
+            double lat=asset.optDouble("lat",Double.NaN),lng=asset.optDouble("lng",Double.NaN);
+            boolean valid=Double.isFinite(lat)&&Double.isFinite(lng)&&lat>=36&&lat<=43&&lng>=-10&&lng<=-6;
+            MessageTemplate.Builder detail=new MessageTemplate.Builder("PK "+pk+" · "+(valid?(asset.optBoolean("estimated",true)?"Localização estimada":"Localização do ativo")+". Acesso rodoviário não validado. Respeitar a sinalização e não entrar na via.":"Localização indisponível")).setHeader(new Header.Builder().setTitle("Ativo ferroviário").setStartHeaderAction(Action.BACK).build());
+            if(valid)detail.addAction(new Action.Builder().setTitle("Navegar").setOnClickListener(()->navigate(getCarContext(),lat,lng)).build());
+            return detail.build();
         }
+    }
+    private static void navigate(CarContext c,double lat,double lng){
+        try{c.startCarApp(new Intent(CarContext.ACTION_NAVIGATE,Uri.parse(String.format(Locale.US,"geo:0,0?q=%.7f,%.7f",lat,lng))));}
+        catch(Exception e){androidx.car.app.CarToast.makeText(c,"Navegação indisponível",androidx.car.app.CarToast.LENGTH_SHORT).show();}
     }
     private static final class Access {
         final String title, subtitle;
